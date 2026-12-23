@@ -271,13 +271,13 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   "title": "DS Lite GBAダンパー化",
-  "updated": "2026-12-23 23:56 JST",
-  "overall": 35,
+  "updated": "2026-12-24 00:08 JST",
+  "overall": 78,
   "kpis": [
     {
       "label": "",
-      "value": "ルートB: DS Lite → CFW 3DS 直結 開発中",
-      "short": "ルートB: 3DS直結"
+      "value": "ルートB: 3DS直結 実装・全84テスト PASS（実機PoC待ち）",
+      "short": "ルートB: 84/84 PASS"
     },
     {
       "label": "",
@@ -379,17 +379,19 @@ const ROADMAP_DATA = {
     },
     {
       "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
-      "pct": 15,
-      "status": "方針転換・設計と解析を進行中",
-      "color": "sky",
-      "summary": "ルーター・Open AP・PC不要、3DSのSDカードへ直接保存。3AI並列設計とADAJ v5 WM解析を進行中",
-      "detail": "ルーターを介さず、DS Lite から CFW 導入済み 3DS へ DS ローカル通信で直接送信し、GBA セーブ（128KB）を 3DS の SD カードへ .sav として保存するルートBへ開発方針を転換しました。開発は引き続きリーダー＋Claude・Muse・ChatGPT の3AI体制で並列に進めます。ADAJ v5 の静的ARM9について、NitroSDK のローカル無線（WM）関数を読み取り専用で解析し、WM_Initialize=0x020DB894、WM_SetParentParameter=0x020DB704、WM_StartParent=0x020DB634、WM_StartMP=0x020DBC48、WM_SetMPDataToPortEx=0x020DBACC、WM_SetPortCallback=0x020DB014、WM_SetGameInfo=0x020DD050 などを特定しました（既知のDCF関数アドレスとも一致）。一方、この box の devkitPro には devkitARM のみがあり、libnds・dswifi・libfat・libctru・ndstool・3dsxtool が未導入のため、3DS側受信アプリのビルド環境整備が必要です。",
+      "pct": 85,
+      "status": "実装・全テスト完了（実機Stage 4-0 PoC待ち）",
+      "color": "emerald",
+      "summary": "DS送信機(ds_wm_sender.elf・R1〜R5違反0)＆3DS受信NDS(gba_save_receiver_3ds.nds)完成・全84/84テストPASS",
+      "detail": "案A（ルーター不要・Open AP不要・PC不要の112B WMビーコンカルーセル方式）について、共有プロトコル(proto_n2b)・DS Lite ARM9送信機(ds_wm_sender.elf)・CFW 3DS用NDS受信アプリ(gba_save_receiver_3ds.nds, BlocksDS v2.1.0)の本実装と全自動テストを完了しました。DS送信機はADAJ v5実WMシンボルへリンクし、最大スタック144B(<256B)・R1〜R5読取専用Flash監査違反0件を達成。3DS受信NDSはBlocksDS arm7_dswifi解析によりWifi_SetPromiscuousMode(1)で802.11ビーコンがARM9生パケットハンドラへ転送されることを確認済みで、ロックフリーリングバッファ受信・SHA-256照合・第3世代ポケモン14セクション検証・原子的SD保存(.tmp→読戻しSHA-256→リネーム＋report.txt)を実装済みです。",
       "deliverables": [
-        "ルートA（ルーター経由DCF v1.0.0）のファイルを変更せず保存",
-        "ADAJ v5 WM ローカル無線シンボルの特定（静的解析）",
-        "devkitPro ビルド環境の確認（NDS/3DS ライブラリ未導入）"
+        "proto_n2b: 112Bフレーム・CRC32・SHA-256・802.11 Beacon/Nintendo IE(0xDD, 00:09:BF)パーサ（54/54 PASS）",
+        "ds_wm_sender.elf (65,780B): ADAJ v5 WM親機カルーセル＋読取専用Slot-2 Flash（最大スタック144B・R1〜R5違反0・モックWM E2E 14/14 PASS）",
+        "gba_save_receiver_3ds.nds (186,880B): BlocksDS v2.1.0・ヘッダ/ロゴCRC正常・DSモード生ビーコン受信＋原子的SD保存",
+        "Gen-3セーブ検証(g3save): TV-01〜04含む9/9 PASS ＋ 128KB全経路E2Eテスト7/7 PASS（計84/84 PASS）",
+        "ルートA（ルーター経由DCF v1.0.0）一式は無変更で完全保存"
       ],
-      "next": "3AI並列でルートBの通信方式（DSローカル通信MP・3DS側受信方式）と受信アプリ設計を確定し、ビルド環境を整備します。"
+      "next": "オーナーゲート：実機Stage 4-0 PoC（1KB決定論パターン）で3DSのTWiLight Menu++上からgba_save_receiver_3ds.ndsを起動し、DS Lite親機ビーコン捕捉→128KB本番吸い出しへ進みます。"
     }
   ],
   "team": [
