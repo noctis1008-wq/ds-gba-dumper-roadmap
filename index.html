@@ -274,10 +274,10 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   title: "DS Lite GBAダンパー化",
-  updated: "2026-12-23 22:38 JST",
+  updated: "2026-12-23 23:17 JST",
   overall: 98,
   kpis: [
-    { label: "テスト", value: "329/329 PASS", short: "テスト 329/329" },
+    { label: "テスト", value: "335/335 PASS", short: "テスト 335/335" },
     { label: "", value: "AI 4系統稼働" },
     { label: "", value: "原本・Dropbox 読取専用保護", short: "原本 読取専用保護" }
   ],
@@ -296,9 +296,9 @@ const ROADMAP_DATA = {
     },
     {
       name: "Stage 1: PC基盤・検証", pct: 100, status: "完了", color: "emerald",
-      summary: "Windows配布ZIP v1.0.0 最終確定（17ファイル）・SHA 16/16一致",
-      detail: "Windowsオフライン配布ZIP「NDS2-Dumper-Win-v1.0.0.zip」を最終版として確定しました（17ファイル・79.6KB）。GUI一式に加え、MANIFEST_GUIDE.txt（同梱ファイル案内）と POST_TEST_REPORT_AND_TRIAGE.txt（実機テスト後の報告書＆問診シート）、README_はじめに.txt・SETUP_QUICK_GUIDE.txt・GO_NOGO_CHECKLIST.txt・TEST_DAY_RUNBOOK_15MIN.txt・SHA256SUMS.txt に加え、AP_SETUP_AND_PREFLIGHT_GUIDE.txt（一時AP構築＆Windows Npcap事前疎通ガイド）を同梱し、SHA256SUMS.txt は 16/16 一致です。MANIFEST_GUIDE.txt の同梱数表記も 17個／照合対象 16ファイル に修正済みです。受信・GUI側は 205/205 PASS、T4基盤を含むPC側全体では 257/257 PASS です。",
-      deliverables: ["Windowsオフライン配布ZIP NDS2-Dumper-Win-v1.0.0.zip 最終版（17ファイル・79.6KB）", "SHA256SUMS.txt 16/16一致", "AP_SETUP_AND_PREFLIGHT_GUIDE.txt・MANIFEST_GUIDE.txt・POST_TEST_REPORT_AND_TRIAGE.txt 同梱", "テスト記録出力・初回セットアップ早見表・Go/No-Goシート・15分進行台本", "受信・GUI 205/205 PASS（T4含めPC側 257/257 PASS）"],
+      summary: "Windows配布ZIP v1.0.0（18ファイル・安全中断カード同梱）・SHA 17/17一致",
+      detail: "Windowsオフライン配布ZIP「NDS2-Dumper-Win-v1.0.0.zip」を更新しました（18ファイル・82.4KB）。GUI一式に加え、MANIFEST_GUIDE.txt（同梱ファイル案内）と POST_TEST_REPORT_AND_TRIAGE.txt（実機テスト後の報告書＆問診シート）、README_はじめに.txt・SETUP_QUICK_GUIDE.txt・GO_NOGO_CHECKLIST.txt・TEST_DAY_RUNBOOK_15MIN.txt・SHA256SUMS.txt に加え、AP_SETUP_AND_PREFLIGHT_GUIDE.txt（一時AP構築＆Windows Npcap事前疎通ガイド）、および ChatGPT 作成の QUICK_TROUBLESHOOT_AND_SAFE_ABORT_CARD.txt（実機テスト用 1枚クイックトラブルシュート＆安全中断カード）を同梱し、SHA256SUMS.txt は 17/17 一致です。MANIFEST_GUIDE.txt の同梱数表記も 18個／照合対象 17ファイル に更新済みです。受信・GUI側は 202/202 PASS、T4基盤を含むPC側全体では 254/254 PASS です。",
+      deliverables: ["Windowsオフライン配布ZIP NDS2-Dumper-Win-v1.0.0.zip（18ファイル・82.4KB）", "SHA256SUMS.txt 17/17一致", "QUICK_TROUBLESHOOT_AND_SAFE_ABORT_CARD.txt（1枚クイックトラブルシュート＆安全中断カード）・AP_SETUP_AND_PREFLIGHT_GUIDE.txt・MANIFEST_GUIDE.txt 同梱", "テスト記録出力・初回セットアップ早見表・Go/No-Goシート・15分進行台本", "受信・GUI 202/202 PASS（T4含めPC側 254/254 PASS）"],
       next: "ソフトウェア側は完成。Stage 4-A（オーナーゲート）で AP_SETUP_AND_PREFLIGHT_GUIDE.txt に沿って事前疎通を確認します。"
     },
     {
@@ -317,18 +317,18 @@ const ROADMAP_DATA = {
     },
     {
       name: "Stage 4: GBA＆実機", pct: 98, status: "実機前ソフト仕上げ完了・Stage 4-A 待ち", color: "sky",
-      summary: "CP15 D-Cache・VBlankタイムアウト・EXMEMCNT・ブロードキャストMAC 反映済み・オーナーゲート Stage 4-A 待ち",
-      detail: "本番ブリッジ adaj_dcf_bridge.c を組み込んだ、スタブを一切含まない DS ARM9 stage.elf に、実機安全対策をすべて反映しました。SetDCFData 直前の CP15 D-Cache クリーン＋ライトバッファ排出（SetDCFData 内部のフラッシュに加えた二重の保険）、32B境界・32B倍数バッファ、IME をマスクしない VBlank タイムアウト、EXMEMCNT による Slot-2 所有権チェックを実装し、既定の送信先MACをブロードキャスト FF:FF:FF:FF:FF:FF に変更しました（実APで必要な場合は adaj_set_dst_mac() でユニキャストへ切替可能）。R1〜R5 完全安全監査は違反0件、最大スタック使用量は 104B で上限の 256B 以内です。ds_arm9_stage は 72/72 PASS、プロジェクト全体では 329/329 PASS です。ソフトウェアおよび事前準備のマイルストーンはすべて完了し、オーナーゲートの Stage 4-A（WEP/Open 一時AP＆ダミーGBA実機試験）を待っています。",
-      deliverables: ["スタブなし DS ARM9 stage.elf（CP15 D-Cache＋VBlankタイムアウト＋EXMEMCNT＋ブロードキャストMAC）", "R1〜R5 完全安全監査：違反0件", "最大スタック使用量 104B（上限256B以内）", "ds_arm9_stage 72/72 PASS", "全体 329/329 PASS"],
+      summary: "EXMEMCNT 0x000F＋復元・SetDCFData 戻り値8 VBlankバックオフ 反映済み・オーナーゲート Stage 4-A 待ち",
+      detail: "本番ブリッジ adaj_dcf_bridge.c を組み込んだ、スタブを一切含まない DS ARM9 stage.elf に、実機安全対策をすべて反映しました。SetDCFData 直前の CP15 D-Cache クリーン＋ライトバッファ排出（SetDCFData 内部のフラッシュに加えた二重の保険）、32B境界・32B倍数バッファ、IME をマスクしない VBlank タイムアウト、EXMEMCNT による Slot-2 所有権チェックを実装し、さらに3AI実機前監査の指摘を受けて、EXMEMCNT（0x04000204）は下位8bitのみを読み書きして低位バイトを 0x000F（SRAM・ROM 1st とも最遅の18サイクル、ARM9がSlot-2を所有）に設定し、Slot-2 の読み出し終了時に保存しておいた元の値へ復元するよう強化しました（上位ビットは保持）。SetDCFData の戻り値 8（busy/FIFO）の再試行には、IME をマスクしない VBlank 単位のバックオフ（1,1,1,1,2,2,2,2,3,3… VBlank、最大16回）を追加し、戻り値 3・6 は従来どおり即時停止です。既定の送信先MACをブロードキャスト FF:FF:FF:FF:FF:FF に変更しました（実APで必要な場合は adaj_set_dst_mac() でユニキャストへ切替可能）。R1〜R5 完全安全監査は違反0件、最大スタック使用量は 104B で上限の 256B 以内です。ds_arm9_stage は 81/81 PASS、プロジェクト全体では 335/335 PASS です。ソフトウェアおよび事前準備のマイルストーンはすべて完了し、オーナーゲートの Stage 4-A（WEP/Open 一時AP＆ダミーGBA実機試験）を待っています。",
+      deliverables: ["スタブなし DS ARM9 stage.elf（CP15 D-Cache＋VBlankタイムアウト＋EXMEMCNT＋ブロードキャストMAC）", "R1〜R5 完全安全監査：違反0件", "最大スタック使用量 104B（上限256B以内）", "EXMEMCNT 低位バイト 0x000F（最遅18サイクル・ARM9所有）＋終了時復元", "SetDCFData 戻り値8 の VBlankバックオフ（最大16回）", "ds_arm9_stage 81/81 PASS", "全体 335/335 PASS"],
       next: "次マイルストーン（オーナーゲート）：Stage 4-A WEP/Open 一時AP＆ダミーGBA実機試験 → Stage 4-B 本番ポケモンGBA。"
     }
   ],
   team: [
     {
       name: "リーダー（DS GBAダンパー化）", short: "リーダー", icon: "L", status: "稼働中", color: "emerald",
-      task: "実機前ソフト仕上げ完了 → 329/329・98%",
-      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。本番ブリッジ adaj_dcf_bridge.c を組み込んだスタブなし DS ARM9 stage.elf をビルドし、R1〜R5 監査 違反0件・最大スタック104B を確認しました。続いて CP15 D-Cache・VBlankタイムアウト・EXMEMCNT・ブロードキャストMAC を反映し、Windowsオフライン配布ZIPを AP ガイド同梱の最終版（17ファイル・SHA 16/16一致）としました。全体 329/329 PASS で、ソフトウェア側の準備は完了です。",
-      deliverables: ["スタブなし stage.elf（実機安全対策・ブロードキャストMAC反映）", "R1〜R5 完全安全監査（違反0件）", "Windows配布ZIP最終版 NDS2-Dumper-Win-v1.0.0.zip（17ファイル）"],
+      task: "実機前安全対策（EXMEMCNT・busyバックオフ）反映 → 335/335・98%",
+      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。本番ブリッジ adaj_dcf_bridge.c を組み込んだスタブなし DS ARM9 stage.elf をビルドし、R1〜R5 監査 違反0件・最大スタック104B を確認しました。続いて CP15 D-Cache・VBlankタイムアウト・EXMEMCNT・ブロードキャストMAC を反映し、3AI実機前監査の指摘に基づき、EXMEMCNT の 0x000F 設定＋終了時復元と SetDCFData 戻り値8 の VBlankバックオフを反映して stage.elf を再ビルドしました。Windows配布ZIPには 1枚クイックトラブルシュート＆安全中断カードを追加しました（18ファイル・SHA 17/17一致）。全体 335/335 PASS で、ソフトウェア側の準備は完了です。",
+      deliverables: ["スタブなし stage.elf（実機安全対策・ブロードキャストMAC反映）", "R1〜R5 完全安全監査（違反0件）", "Windows配布ZIP NDS2-Dumper-Win-v1.0.0.zip（18ファイル・安全中断カード同梱）"],
       next: "オーナーゲート Stage 4-A（WEP/Open 一時AP＆ダミーGBA実機試験）の判断を待ちます。"
     },
     {
@@ -347,9 +347,9 @@ const ROADMAP_DATA = {
     },
     {
       name: "ChatGPT（UX・運用設計）", short: "ChatGPT", icon: "G", status: "稼働中", color: "emerald",
-      task: "一時AP・事前疎通ガイド提出 → 配布ZIP同梱済み",
+      task: "1枚クイックトラブルシュート＆安全中断カード提出 → 配布ZIP同梱済み",
       detail: "UXと運用設計を担当。実機投入5分前 Go/No-Go シート、実機テスト当日の15分進行台本、配布ZIP展開後の30秒チェックと同梱ファイル案内（MANIFEST_GUIDE.txt）を提出済みです。実機テスト後の報告書＆問診シート（POST_TEST_REPORT_AND_TRIAGE.txt）も提出済みで、配布ZIPに同梱しました。DS Lite向けの WEP/Open 一時AP構築と Windows Npcap 事前疎通のガイド（AP_SETUP_AND_PREFLIGHT_GUIDE.txt）も提出し、配布ZIPに同梱しました。",
-      deliverables: ["Go/No-Go 最終確認シート", "TEST_DAY_RUNBOOK_15MIN（15分進行台本）", "MANIFEST_GUIDE.txt", "POST_TEST_REPORT_AND_TRIAGE.txt", "AP_SETUP_AND_PREFLIGHT_GUIDE.txt（提出・同梱済み）"],
+      deliverables: ["Go/No-Go 最終確認シート", "TEST_DAY_RUNBOOK_15MIN（15分進行台本）", "MANIFEST_GUIDE.txt", "POST_TEST_REPORT_AND_TRIAGE.txt", "AP_SETUP_AND_PREFLIGHT_GUIDE.txt（提出・同梱済み）", "QUICK_TROUBLESHOOT_AND_SAFE_ABORT_CARD.txt（提出・同梱済み）"],
       next: "Stage 4-A のオーナーゲートで、ガイドに沿った WEP/Open AP準備と事前疎通を行います。"
     }
   ],
@@ -362,6 +362,7 @@ const ROADMAP_DATA = {
     ]
   },
   updates: [
+    { time: "23:17", text: "実機前安全対策反映（EXMEMCNT 0x000F＋復元・SetDCFData busy VBlankバックオフ・配布ZIP 18ファイル）335/335・98%" },
     { time: "22:38", text: "実機前ソフト仕上げ完了（ブロードキャストMAC・配布ZIP 17ファイル）329/329・98%" },
     { time: "22:24", text: "スタブなし本番 stage.elf・配布ZIP最終版 317/317" },
     { time: "22:05", text: "R1〜R5監査PASS・配布ZIP完成 304/304" },
