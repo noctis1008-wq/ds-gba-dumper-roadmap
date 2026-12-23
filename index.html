@@ -271,13 +271,13 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   "title": "DS Lite GBAダンパー化",
-  "updated": "2026-12-24 00:20 JST",
-  "overall": 82,
+  "updated": "2026-12-24 00:55 JST",
+  "overall": 86,
   "kpis": [
     {
       "label": "",
-      "value": "ルートB: 3DS直結 v1.0.0 ZIP完成・全108テスト PASS（実機PoC待ち）",
-      "short": "ルートB: 108/108 PASS"
+      "value": "ルートB: 3DS直結 v1.1.0（DS Lite単体送信.nds追加・239/239 PASS）",
+      "short": "ルートB: 239/239 PASS"
     },
     {
       "label": "",
@@ -379,19 +379,19 @@ const ROADMAP_DATA = {
     },
     {
       "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
-      "pct": 92,
-      "status": "Round3監査反映・3DS配布ZIP v1.0.0完成（実機PoC待ち）",
+      "pct": 95,
+      "status": "DS Lite単体送信.nds追加・v1.1.0 ZIP完成（Stage 4-0 実機待ち）",
       "color": "emerald",
-      "summary": "カスタムARM7(W_RXFILTER=0x0601)・Muse WM競合ガード反映・3DS配布ZIP v1.0.0完成・全108/108 PASS",
-      "detail": "案A（ルーター不要・Open AP不要・PC不要の112B WMビーコンカルーセル方式）に3AI Round 3監査を全件反映し、配布ZIP NDS2-3DS-Direct-v1.0.0.zip（5ファイル・115,568B・SHA256SUMS 4/4一致）を完成させました。標準arm7_dswifi.elf逆アセンブルでIDLE時のW_RXFILTER=0x0000によるハードウェア段ビーコン遮断を特定し、カスタムARM7（arm7_beacon_rx.elf）で固定チャネル維持のままW_RXFILTER=0x0601／W_RXFILTER2=0x000Bを強制設定する改修を実施。DS送信機にはMuse指摘のWM既存状態チェック（0x021D7268/0x021D726C＋WMi_GetStatusAddress＋DC_InvalidateRange）とWM_SetGameInfo apiid=0x18厳密検証を追加し、全108/108テストPASS・最大スタック144B・R1〜R5読取専用監査違反0件を確認済みです。",
+      "summary": "DS Lite単体送信(gba_save_sender_dslite.nds)追加・3DS直結v1.1.0 ZIP完成・全239/239 PASS",
+      "detail": "ADAJ ACE入口（保留中）に依存せず Stage 4-0 を実機検証できるよう、DS Lite 単体で動作する BlocksDS v2.1.0 ホームブリュー送信アプリ「gba_save_sender_dslite.nds」（134,144B・Logo CRC 0xCF56 / Header CRC 0x8056正常）を新規実装しました。Wifi_RawTxFrame() により 174B IEEE 802.11b ビーコン（Nintendo Vendor IE 0xDD / OUI 00:09:BF / 16B WMGameInfo + 112B N2Bフレーム）を1Mbpsで直接送信するため、既存の3DS受信アプリ（gba_save_receiver_3ds.nds・カスタムARM7 W_RXFILTER=0x0601）を無変更のままそのまま受信できます。Slot-2 Flash 読取は完全読取専用（R1〜R5バイナリ監査 違反0件・EXMEMCNT 0x000F RMW＋復元）。新規テスト131件を含む全239/239テストPASSを確認し、送受信フルパッケージ NDS2-3DS-Direct-v1.1.0.zip（6ファイル・193,473B・SHA256SUMS 5/5一致）を作成しました（v1.0.0 ZIPおよびACE用 ds_wm_sender.elf は無変更で保全）。",
       "deliverables": [
-        "proto_n2b: 112Bフレーム・CRC32・SHA-256・WMGameInfo 128B LE対応802.11 IEパーサ（64/64 PASS）",
-        "ds_wm_sender.elf (67KB): ADAJ v5 WM状態競合ガード＋apiid=0x18厳密検証＋読取専用Slot-2（最大スタック144B・R1〜R5違反0・28/28 PASS）",
-        "gba_save_receiver_3ds.nds (193,024B): カスタムARM7内蔵（W_RXFILTER=0x0601・Logo CRC 0xCF56 / Header CRC 0x882C正常）",
-        "配布ZIP NDS2-3DS-Direct-v1.0.0.zip (115,568B・5ファイル・SHA256SUMS 4/4一致) ＋ Gen-3/E2E検証（計108/108 PASS）",
-        "ルートA（ルーター経由DCF v1.0.0）一式は無変更で完全保存"
+        "gba_save_sender_dslite.nds (134,144B): DS Lite単体送信ホームブリュー（Wifi_RawTxFrame 174Bビーコン・A=1KB PoC / X=128KB読取専用・R1〜R5違反0・131/131 PASS）",
+        "gba_save_receiver_3ds.nds (193,024B): 3DS受信アプリ無変更（カスタムARM7 W_RXFILTER=0x0601・Logo CRC 0xCF56 / Header CRC 0x882C正常）",
+        "配布ZIP NDS2-3DS-Direct-v1.1.0.zip (193,473B・6ファイル・SHA256SUMS 5/5一致・v1.0.0も保全)",
+        "全自動テスト 239/239 PASS（sender 131 + proto_n2b 64 + ds_wm_sender 28 + g3save 9 + e2e_3ds 7）",
+        "ADAJ ACEペイロード（ds_wm_sender.elf）およびルートA（ルーター経由DCF v1.0.0）一式は無変更で保全"
       ],
-      "next": "オーナーゲート：実機Stage 4-0 PoC（1KB決定論パターン）で3DSのTWiLight Menu++上からgba_save_receiver_3ds.ndsを起動し、DS Lite親機ビーコン捕捉→128KB本番吸い出しへ進みます。"
+      "next": "オーナーゲート：DS Lite（フラッシュカート等からgba_save_sender_dslite.nds起動）と3DS（TWiLight Menu++からgba_save_receiver_3ds.nds起動）でStage 4-0（1KB疎通テスト）を実施→128KB読取専用ダンプへ進みます（ACE入口は引き続き保留）。"
     }
   ],
   "team": [
