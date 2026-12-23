@@ -274,10 +274,10 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   title: "DS Lite GBAダンパー化",
-  updated: "2026-12-23 22:24 JST",
-  overall: 95,
+  updated: "2026-12-23 22:38 JST",
+  overall: 98,
   kpis: [
-    { label: "テスト", value: "317/317 PASS", short: "テスト 317/317" },
+    { label: "テスト", value: "329/329 PASS", short: "テスト 329/329" },
     { label: "", value: "AI 4系統稼働" },
     { label: "", value: "原本・Dropbox 読取専用保護", short: "原本 読取専用保護" }
   ],
@@ -296,17 +296,17 @@ const ROADMAP_DATA = {
     },
     {
       name: "Stage 1: PC基盤・検証", pct: 100, status: "完了", color: "emerald",
-      summary: "Windows配布ZIP最終版（16ファイル）・SHA 15/15一致",
-      detail: "Windowsオフライン配布ZIP「NDS2-Dumper-Win-v1.0.0.zip」を最終版として確定しました（16ファイル・71.7KB）。GUI一式に加え、MANIFEST_GUIDE.txt（同梱ファイル案内）と POST_TEST_REPORT_AND_TRIAGE.txt（実機テスト後の報告書＆問診シート）、README_はじめに.txt・SETUP_QUICK_GUIDE.txt・GO_NOGO_CHECKLIST.txt・TEST_DAY_RUNBOOK_15MIN.txt・SHA256SUMS.txt を同梱し、SHA256SUMS.txt は 15/15 一致です。受信・GUI側は 205/205 PASS、T4基盤を含むPC側全体では 257/257 PASS です。",
-      deliverables: ["Windowsオフライン配布ZIP NDS2-Dumper-Win-v1.0.0.zip 最終版（16ファイル・71.7KB）", "SHA256SUMS.txt 15/15一致", "MANIFEST_GUIDE.txt・POST_TEST_REPORT_AND_TRIAGE.txt 同梱", "テスト記録出力・初回セットアップ早見表・Go/No-Goシート・15分進行台本", "受信・GUI 205/205 PASS（T4含めPC側 257/257 PASS）"],
-      next: "Stage 4-A 事前疎通ガイド（WEP/Open 一時AP）の回収後、必要に応じて配布ZIPへ追加します。"
+      summary: "Windows配布ZIP v1.0.0 最終確定（17ファイル）・SHA 16/16一致",
+      detail: "Windowsオフライン配布ZIP「NDS2-Dumper-Win-v1.0.0.zip」を最終版として確定しました（17ファイル・79.6KB）。GUI一式に加え、MANIFEST_GUIDE.txt（同梱ファイル案内）と POST_TEST_REPORT_AND_TRIAGE.txt（実機テスト後の報告書＆問診シート）、README_はじめに.txt・SETUP_QUICK_GUIDE.txt・GO_NOGO_CHECKLIST.txt・TEST_DAY_RUNBOOK_15MIN.txt・SHA256SUMS.txt に加え、AP_SETUP_AND_PREFLIGHT_GUIDE.txt（一時AP構築＆Windows Npcap事前疎通ガイド）を同梱し、SHA256SUMS.txt は 16/16 一致です。MANIFEST_GUIDE.txt の同梱数表記も 17個／照合対象 16ファイル に修正済みです。受信・GUI側は 205/205 PASS、T4基盤を含むPC側全体では 257/257 PASS です。",
+      deliverables: ["Windowsオフライン配布ZIP NDS2-Dumper-Win-v1.0.0.zip 最終版（17ファイル・79.6KB）", "SHA256SUMS.txt 16/16一致", "AP_SETUP_AND_PREFLIGHT_GUIDE.txt・MANIFEST_GUIDE.txt・POST_TEST_REPORT_AND_TRIAGE.txt 同梱", "テスト記録出力・初回セットアップ早見表・Go/No-Goシート・15分進行台本", "受信・GUI 205/205 PASS（T4含めPC側 257/257 PASS）"],
+      next: "ソフトウェア側は完成。Stage 4-A（オーナーゲート）で AP_SETUP_AND_PREFLIGHT_GUIDE.txt に沿って事前疎通を確認します。"
     },
     {
       name: "Stage 2: 無線DCF・T5", pct: 100, status: "受信CB引数・EndDCF安全性 確定", color: "emerald",
       summary: "受信CB 4引数ABI確定・EndDCF安全終了を証明",
       detail: "ADAJ v5 の ARMモード実DCFシンボル7件（StartDCF=0x020DC040、SetDCFData=0x020DBF64、EndDCF=0x020DBEDC、受信CB登録 0x020A9F30、CBスロット 0x021CC0F8 ほか）を確定しました。SetDCFData・EndDCF・受信CB登録の引数／戻り値（AAPCS）と、異常終了時でも Heap-3 が完全一致し CPSR/IME/IE が変化しないことの証跡も完了しています。さらに、受信ディスパッチャ 0x020AA0A8 が blx で受信コールバックを void (*recv_cb)(const u8 *src_mac, const u8 *dst_mac, const u8 *data, u16 data_len) の4引数で呼ぶこと、および EndDCF がCBスロット 0x021CC0F8 を参照しないこと（旧CB復元→EndDCF の順で安全）を逆アセンブルで確定しました。",
       deliverables: ["ADAJ v5 ARMモード実DCFシンボル7件", "SetDCFData / EndDCF / 受信CB登録の ABI", "異常終了時 Heap-3 完全一致・IRQ関連レジスタ不変の証跡", "128KB モック往復 SHA-256 一致", "受信CB 4引数ABI（0x020AA0A8）確定", "EndDCF はCBスロット非参照（安全な終了順序）"],
-      next: "確定した受信CB仕様は本番ブリッジ adaj_dcf_bridge.c に反映済みです。次は SetDCFData のD-Cacheフラッシュ有無とブロードキャストMAC受理可否を確認します。"
+      next: "Muse の確認により、SetDCFData はブロードキャストMAC FF:FF:FF:FF:FF:FF を受理し、内部で ARM9 D-Cache をフラッシュすることを確定。既定送信先をブロードキャストに変更し、保険として自前の D-Cache クリーン＋ライトバッファ排出も維持しています。"
     },
     {
       name: "Stage 3: 転送仕様", pct: 100, status: "結合テスト合格", color: "emerald",
@@ -316,52 +316,53 @@ const ROADMAP_DATA = {
       next: "本番ブリッジ結合済み。Stage 4-A ダミーGBA実機試験で、無線経路を通した NDS2 v1 往復を確認します。"
     },
     {
-      name: "Stage 4: GBA＆実機", pct: 96, status: "スタブなし本番ビルド完了", color: "sky",
-      summary: "スタブなし stage.elf 完成・R1〜R5違反0・実機前確認中",
-      detail: "本番ブリッジ adaj_dcf_bridge.c を組み込み、スタブを一切含まない DS ARM9 stage.elf をビルドしました。受信コールバックは確定済みの4引数ABI（0x020AA0A8）に従い、終了は旧CB復元→EndDCF の安全な順序です。R1〜R5 完全安全監査は違反0件、最大スタック使用量は 104B で上限の 256B 以内です。ds_arm9_stage は 60/60 PASS（うちブリッジ単体 13/13）、プロジェクト全体では 317/317 PASS です。現在は実機前の安全確認（ARM946E-S キャッシュ／割り込み、一時AP事前疎通、SetDCFData のD-Cache・ブロードキャストMAC）を統合中で、その後オーナーゲートの Stage 4-A ダミーGBA実機試験へ進みます。",
-      deliverables: ["スタブなし DS ARM9 stage.elf（本番 adaj_dcf_bridge.c 組み込み）", "R1〜R5 完全安全監査：違反0件", "最大スタック使用量 104B（上限256B以内）", "ds_arm9_stage 60/60 PASS（ブリッジ単体 13/13 含む）", "全体 317/317 PASS"],
-      next: "実機前確認3件（Claude キャッシュ／割り込み、ChatGPT 一時AP事前疎通、Muse SetDCFData）を統合 → 次マイルストーン（オーナーゲート）：Stage 4-A ダミーGBA実機試験 → Stage 4-B 本番ポケモンGBA。"
+      name: "Stage 4: GBA＆実機", pct: 98, status: "実機前ソフト仕上げ完了・Stage 4-A 待ち", color: "sky",
+      summary: "CP15 D-Cache・VBlankタイムアウト・EXMEMCNT・ブロードキャストMAC 反映済み・オーナーゲート Stage 4-A 待ち",
+      detail: "本番ブリッジ adaj_dcf_bridge.c を組み込んだ、スタブを一切含まない DS ARM9 stage.elf に、実機安全対策をすべて反映しました。SetDCFData 直前の CP15 D-Cache クリーン＋ライトバッファ排出（SetDCFData 内部のフラッシュに加えた二重の保険）、32B境界・32B倍数バッファ、IME をマスクしない VBlank タイムアウト、EXMEMCNT による Slot-2 所有権チェックを実装し、既定の送信先MACをブロードキャスト FF:FF:FF:FF:FF:FF に変更しました（実APで必要な場合は adaj_set_dst_mac() でユニキャストへ切替可能）。R1〜R5 完全安全監査は違反0件、最大スタック使用量は 104B で上限の 256B 以内です。ds_arm9_stage は 72/72 PASS、プロジェクト全体では 329/329 PASS です。ソフトウェアおよび事前準備のマイルストーンはすべて完了し、オーナーゲートの Stage 4-A（WEP/Open 一時AP＆ダミーGBA実機試験）を待っています。",
+      deliverables: ["スタブなし DS ARM9 stage.elf（CP15 D-Cache＋VBlankタイムアウト＋EXMEMCNT＋ブロードキャストMAC）", "R1〜R5 完全安全監査：違反0件", "最大スタック使用量 104B（上限256B以内）", "ds_arm9_stage 72/72 PASS", "全体 329/329 PASS"],
+      next: "次マイルストーン（オーナーゲート）：Stage 4-A WEP/Open 一時AP＆ダミーGBA実機試験 → Stage 4-B 本番ポケモンGBA。"
     }
   ],
   team: [
     {
       name: "リーダー（DS GBAダンパー化）", short: "リーダー", icon: "L", status: "稼働中", color: "emerald",
-      task: "スタブなし stage.elf・配布ZIP最終版 → 317/317",
-      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。本番ブリッジ adaj_dcf_bridge.c を組み込んだスタブなし DS ARM9 stage.elf をビルドし、R1〜R5 監査 違反0件・最大スタック104B を確認しました。Windowsオフライン配布ZIPは MANIFEST_GUIDE.txt と POST_TEST_REPORT_AND_TRIAGE.txt を加えて最終版（16ファイル）とし、全体 317/317 PASS となりました。",
-      deliverables: ["スタブなし stage.elf（本番ブリッジ組み込み）", "R1〜R5 完全安全監査（違反0件）", "Windows配布ZIP最終版 NDS2-Dumper-Win-v1.0.0.zip（16ファイル）"],
-      next: "Claude・ChatGPT・Muse の実機前確認3件を統合し、Stage 4-A（オーナーゲート）の準備を整えます。"
+      task: "実機前ソフト仕上げ完了 → 329/329・98%",
+      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。本番ブリッジ adaj_dcf_bridge.c を組み込んだスタブなし DS ARM9 stage.elf をビルドし、R1〜R5 監査 違反0件・最大スタック104B を確認しました。続いて CP15 D-Cache・VBlankタイムアウト・EXMEMCNT・ブロードキャストMAC を反映し、Windowsオフライン配布ZIPを AP ガイド同梱の最終版（17ファイル・SHA 16/16一致）としました。全体 329/329 PASS で、ソフトウェア側の準備は完了です。",
+      deliverables: ["スタブなし stage.elf（実機安全対策・ブロードキャストMAC反映）", "R1〜R5 完全安全監査（違反0件）", "Windows配布ZIP最終版 NDS2-Dumper-Win-v1.0.0.zip（17ファイル）"],
+      next: "オーナーゲート Stage 4-A（WEP/Open 一時AP＆ダミーGBA実機試験）の判断を待ちます。"
     },
     {
       name: "Claude（設計監査・仕様凍結）", short: "Claude", icon: "C", status: "稼働中", color: "emerald",
-      task: "ARM946E-S キャッシュ／割り込み 安全監査中",
-      detail: "設計監査と仕様凍結を担当。R4の警告基準と新ルール R5（Flashポインタの逸脱禁止）を確定し、実DCFシンボル直結時の ARM 呼び出し規約と終了順序のレビューを完了しました。本番ブリッジ adaj_dcf_bridge.c はリーダー側で実装・結合済みです。現在は、ARM9 実装の実機前安全監査として、ARM946E-S のキャッシュ／割り込み／タイムアウトの観点と Stage 4-A の Go/No-Go 判定をレビューしています。",
-      deliverables: ["R1〜R5 ELF安全監査ルール", "実DCF直結の ARM 呼び出し規約レビュー", "ARM946E-S キャッシュ／IRQ 安全監査（レビュー中）"],
-      next: "安全監査の結果を回収し、必要なら stage.elf へ反映して Stage 4-A の Go/No-Go を判定します。"
+      task: "ARM946E-S 安全監査 完了 → stage.elf 反映済み",
+      detail: "設計監査と仕様凍結を担当。R4の警告基準と新ルール R5（Flashポインタの逸脱禁止）を確定し、実DCFシンボル直結時の ARM 呼び出し規約と終了順序のレビューを完了しました。本番ブリッジ adaj_dcf_bridge.c はリーダー側で実装・結合済みです。ARM9 実装の実機前安全監査として、CP15 D-Cache クリーン、VBlank によるタイムアウト、Stage 4-A の Go/No-Go 5項目を提示し、stage.elf に反映済みです。",
+      deliverables: ["R1〜R5 ELF安全監査ルール", "実DCF直結の ARM 呼び出し規約レビュー", "ARM946E-S キャッシュ／IRQ 安全監査（完了・反映済み）"],
+      next: "Stage 4-A 実機試験時に Go/No-Go 5項目で判定します。"
     },
     {
       name: "Muse（melonDS無線検証）", short: "Muse", icon: "M", status: "稼働中", color: "emerald",
-      task: "受信CB 4引数ABI確定 → SetDCFData確認中",
-      detail: "melonDSを使った無線通信の検証を担当。ADAJ v5 の実DCFシンボル7件、各関数の ABI、異常終了時の Heap-3 完全一致・IRQ不変の証跡を提出済みです。さらに、受信ディスパッチャ 0x020AA0A8 の4引数コールバック仕様と、EndDCF がCBスロットを参照しないこと（安全な終了）を確定しました。現在は SetDCFData 内部でのD-Cacheフラッシュ有無と、ブロードキャストMAC（FF:FF:FF:FF:FF:FF）の受理可否を確認しています。",
-      deliverables: ["ADAJ v5 実DCFシンボル7件", "DCF関数 ABI と異常終了時の証跡", "受信CB 4引数ABI・EndDCF安全性の確定", "SetDCFData D-Cache／ブロードキャストMAC確認（確認中）"],
-      next: "SetDCFData の確認結果を、Stage 4-A 実機前の最終確認に反映します。"
+      task: "SetDCFData ブロードキャストMAC受理・D-Cacheフラッシュ 確定",
+      detail: "melonDSを使った無線通信の検証を担当。ADAJ v5 の実DCFシンボル7件、各関数の ABI、異常終了時の Heap-3 完全一致・IRQ不変の証跡を提出済みです。さらに、受信ディスパッチャ 0x020AA0A8 の4引数コールバック仕様と、EndDCF がCBスロットを参照しないこと（安全な終了）を確定しました。さらに、SetDCFData がブロードキャストMAC（FF:FF:FF:FF:FF:FF）を値のフィルタなしで受理すること、および内部で ARM9 D-Cache をフラッシュすることを、ROM逆アセンブルと melonDS ログで確定しました。",
+      deliverables: ["ADAJ v5 実DCFシンボル7件", "DCF関数 ABI と異常終了時の証跡", "受信CB 4引数ABI・EndDCF安全性の確定", "SetDCFData ブロードキャストMAC受理・内部D-Cacheフラッシュの確定"],
+      next: "Stage 4-A 実機試験でブロードキャスト送信の到達を確認します。"
     },
     {
       name: "ChatGPT（UX・運用設計）", short: "ChatGPT", icon: "G", status: "稼働中", color: "emerald",
-      task: "報告書＆問診シート提出 → 一時AP事前疎通ガイド作成中",
-      detail: "UXと運用設計を担当。実機投入5分前 Go/No-Go シート、実機テスト当日の15分進行台本、配布ZIP展開後の30秒チェックと同梱ファイル案内（MANIFEST_GUIDE.txt）を提出済みです。実機テスト後の報告書＆問診シート（POST_TEST_REPORT_AND_TRIAGE.txt）も提出済みで、配布ZIPに同梱しました。現在は、DS Lite向けの WEP/Open 一時AP構築と Windows Npcap 事前疎通のガイドを作成しています。",
-      deliverables: ["Go/No-Go 最終確認シート", "TEST_DAY_RUNBOOK_15MIN（15分進行台本）", "MANIFEST_GUIDE.txt", "POST_TEST_REPORT_AND_TRIAGE.txt", "WEP/Open 一時AP・事前疎通ガイド（作成中）"],
-      next: "一時AP・事前疎通ガイドを回収し、Stage 4-A のオーナーゲート準備（WEP/Open AP準備）に組み込みます。"
+      task: "一時AP・事前疎通ガイド提出 → 配布ZIP同梱済み",
+      detail: "UXと運用設計を担当。実機投入5分前 Go/No-Go シート、実機テスト当日の15分進行台本、配布ZIP展開後の30秒チェックと同梱ファイル案内（MANIFEST_GUIDE.txt）を提出済みです。実機テスト後の報告書＆問診シート（POST_TEST_REPORT_AND_TRIAGE.txt）も提出済みで、配布ZIPに同梱しました。DS Lite向けの WEP/Open 一時AP構築と Windows Npcap 事前疎通のガイド（AP_SETUP_AND_PREFLIGHT_GUIDE.txt）も提出し、配布ZIPに同梱しました。",
+      deliverables: ["Go/No-Go 最終確認シート", "TEST_DAY_RUNBOOK_15MIN（15分進行台本）", "MANIFEST_GUIDE.txt", "POST_TEST_REPORT_AND_TRIAGE.txt", "AP_SETUP_AND_PREFLIGHT_GUIDE.txt（提出・同梱済み）"],
+      next: "Stage 4-A のオーナーゲートで、ガイドに沿った WEP/Open AP準備と事前疎通を行います。"
     }
   ],
   gates: {
     note: "3件・すべて事前確認必須",
     items: [
-      { name: "WEP/Open AP準備", status: "ガイド作成中", color: "amber" },
-      { name: "Stage 4-A ダミーGBA実機試験", status: "準備中", color: "sky" },
+      { name: "WEP/Open AP準備", status: "ガイド同梱済み・オーナー実施待ち", color: "amber" },
+      { name: "Stage 4-A ダミーGBA実機試験", status: "ソフト準備完了・オーナーゲート待ち", color: "sky" },
       { name: "Stage 4-B 本番ポケモンGBA", status: "未着手", color: "rose" }
     ]
   },
   updates: [
+    { time: "22:38", text: "実機前ソフト仕上げ完了（ブロードキャストMAC・配布ZIP 17ファイル）329/329・98%" },
     { time: "22:24", text: "スタブなし本番 stage.elf・配布ZIP最終版 317/317" },
     { time: "22:05", text: "R1〜R5監査PASS・配布ZIP完成 304/304" },
     { time: "21:55", text: "128KB往復結合テスト合格・不具合2件修正" },
