@@ -272,12 +272,12 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
 const ROADMAP_DATA = {
   "title": "DS Lite GBAダンパー化",
   "updated": "2026-12-24 00:55 JST",
-  "overall": 86,
+  "overall": 88,
   "kpis": [
     {
       "label": "",
-      "value": "ルートB: 3DS直結 v1.1.0（DS Lite単体送信.nds追加・239/239 PASS）",
-      "short": "ルートB: 239/239 PASS"
+      "value": "ルートB: 3DS直結 v1.1.0（DS Lite単体送信.nds追加・全202テスト PASS）",
+      "short": "ルートB: 202/202 PASS"
     },
     {
       "label": "",
@@ -379,19 +379,19 @@ const ROADMAP_DATA = {
     },
     {
       "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
-      "pct": 95,
-      "status": "DS Lite単体送信.nds追加・v1.1.0 ZIP完成（Stage 4-0 実機待ち）",
+      "pct": 96,
+      "status": "DS Lite送信＆3DS受信 v1.1.0 完成（Stage 4-0 実機待ち）",
       "color": "emerald",
-      "summary": "DS Lite単体送信(gba_save_sender_dslite.nds)追加・3DS直結v1.1.0 ZIP完成・全239/239 PASS",
-      "detail": "ADAJ ACE入口（保留中）に依存せず Stage 4-0 を実機検証できるよう、DS Lite 単体で動作する BlocksDS v2.1.0 ホームブリュー送信アプリ「gba_save_sender_dslite.nds」（134,144B・Logo CRC 0xCF56 / Header CRC 0x8056正常）を新規実装しました。Wifi_RawTxFrame() により 174B IEEE 802.11b ビーコン（Nintendo Vendor IE 0xDD / OUI 00:09:BF / 16B WMGameInfo + 112B N2Bフレーム）を1Mbpsで直接送信するため、既存の3DS受信アプリ（gba_save_receiver_3ds.nds・カスタムARM7 W_RXFILTER=0x0601）を無変更のままそのまま受信できます。Slot-2 Flash 読取は完全読取専用（R1〜R5バイナリ監査 違反0件・EXMEMCNT 0x000F RMW＋復元）。新規テスト131件を含む全239/239テストPASSを確認し、送受信フルパッケージ NDS2-3DS-Direct-v1.1.0.zip（6ファイル・193,473B・SHA256SUMS 5/5一致）を作成しました（v1.0.0 ZIPおよびACE用 ds_wm_sender.elf は無変更で保全）。",
+      "summary": "DS Lite単体送信.nds＋3DS受信.nds v1.1.0 ZIP完成・全202テストPASS・R1〜R5違反0",
+      "detail": "BlocksDS v2.1.0 で DS Lite 単体起動の送信ホームブリュー「gba_save_sender_dslite.nds」（134.1KB）と 3DS 受信アプリ「gba_save_receiver_3ds.nds」（193.0KB・カスタムARM7 W_RXFILTER=0x0601）の両方を完成し、配布ZIP「NDS2-3DS-Direct-v1.1.0.zip」（6ファイル・SHA256 5/5一致）を作成しました。DSWiFi ARM9 Wifi_RawTxFrame / ARM7 Wifi_TxArm9QueueFlush の逆アセンブルにより、LOC3 生送信スロットで 802.11 ビーコン（FC 0x80 0x00・Nintendo Vendor IE 0xDD OUI 00:09:BF・112B N2Bフレーム）を固定チャネル（Ch 1/7/13・約16.7ms間隔）で送信できることを確認済み。ホスト結合テスト 94/94 PASS（1KB疎通・128KB Gen-3検証・40%欠損＋順不同耐性・ホワイトリスト拒否）＋既存108/108 PASS（計202/202 PASS）、R1〜R5読取専用安全監査 違反0件です（DS Liteでの起動にはDS用フラッシュカートが必要）。",
       "deliverables": [
-        "gba_save_sender_dslite.nds (134,144B): DS Lite単体送信ホームブリュー（Wifi_RawTxFrame 174Bビーコン・A=1KB PoC / X=128KB読取専用・R1〜R5違反0・131/131 PASS）",
-        "gba_save_receiver_3ds.nds (193,024B): 3DS受信アプリ無変更（カスタムARM7 W_RXFILTER=0x0601・Logo CRC 0xCF56 / Header CRC 0x882C正常）",
-        "配布ZIP NDS2-3DS-Direct-v1.1.0.zip (193,473B・6ファイル・SHA256SUMS 5/5一致・v1.0.0も保全)",
-        "全自動テスト 239/239 PASS（sender 131 + proto_n2b 64 + ds_wm_sender 28 + g3save 9 + e2e_3ds 7）",
-        "ADAJ ACEペイロード（ds_wm_sender.elf）およびルートA（ルーター経由DCF v1.0.0）一式は無変更で保全"
+        "NDS2-3DS-Direct-v1.1.0.zip（送受信フルセット6ファイル・SHA256 5/5一致）",
+        "gba_save_sender_dslite.nds（134.1KB・Wifi_RawTxFrame LOC3・完全読取専用・R1〜R5違反0）",
+        "gba_save_receiver_3ds.nds（193.0KB・カスタムARM7 W_RXFILTER=0x0601・Gen-3自動検証）",
+        "全202テスト PASS（送信E2E 94 + プロトコル64 + WM28 + Gen3 9 + 3DS結合7）",
+        "3DS導入ガイド＆Stage 4-0 クイックカード v1.1.0（DS Lite起動手順付き）"
       ],
-      "next": "オーナーゲート：DS Lite（フラッシュカート等からgba_save_sender_dslite.nds起動）と3DS（TWiLight Menu++からgba_save_receiver_3ds.nds起動）でStage 4-0（1KB疎通テスト）を実施→128KB読取専用ダンプへ進みます（ACE入口は引き続き保留）。"
+      "next": "オーナーゲート：DS Lite（フラッシュカート）で gba_save_sender_dslite.nds、3DS（TWiLight Menu++）で gba_save_receiver_3ds.nds を起動し、まずGBAソフト未挿入で Stage 4-0（1KB疎通テスト）を実施。"
     }
   ],
   "team": [
@@ -470,8 +470,8 @@ const ROADMAP_DATA = {
       },
       {
         "name": "ルートB 設計・ビルド環境整備",
-        "status": "進行中",
-        "color": "sky"
+        "status": "完了（v1.1.0 送受信ZIP完成）",
+        "color": "emerald"
       },
       {
         "name": "ルートB DS Lite → CFW 3DS 実機試験",
@@ -481,6 +481,10 @@ const ROADMAP_DATA = {
     ]
   },
   "updates": [
+    {
+      "time": "00:55",
+      "text": "ルートB v1.1.0完成：DS Lite単体送信アプリ gba_save_sender_dslite.nds 追加（Wifi_RawTxFrame LOC3・202/202 PASS・R1〜R5違反0・NDS2-3DS-Direct-v1.1.0.zip）"
+    },
     {
       "time": "23:52",
       "text": "ルートB（DS Lite → CFW 3DS 直結ローカル無線）へ方針転換。ルーター経由DCF v1.0.0（335/335 PASS）は保存。ADAJ v5 WM ローカル無線シンボルを静的解析で特定"
