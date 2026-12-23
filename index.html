@@ -274,98 +274,98 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   title: "DS Lite GBAダンパー化",
-  updated: "2026-12-23 21:10 JST",
-  overall: 84,
+  updated: "2026-12-23 21:35 JST",
+  overall: 88,
   kpis: [
-    { label: "テスト", value: "247/247 PASS", short: "テスト 247/247" },
+    { label: "テスト", value: "278/278 PASS", short: "テスト 278/278" },
     { label: "", value: "AI 4系統稼働" },
     { label: "", value: "原本・Dropbox 読取専用保護", short: "原本 読取専用保護" }
   ],
   stages: [
     {
-      name: "Track A: 配達員ACE", pct: 70, status: "条件付きGo・追加検証待ち", color: "sky",
-      summary: "ADAJ v5アドレス確定・Claude条件付きGo判定",
-      detail: "日本語版ダイヤモンド（ADAJ v5）の配達員方式 0x023E について、読取専用の静的解析を完了しました。ScrCmd_023E は 0x02045EA4、11×4 ハンドラテーブルは 0x020F6208 にあり、どちらもオーバーレイではなく静的ARM9内にコールドブートから固定配置されています。",
+      name: "Track A: 配達員ACE", pct: 70, status: "静的解析完了・発火値は保留", color: "amber",
+      summary: "ADAJ v5静的解析完了・既存ASE経路前提で先行",
+      detail: "コトブキバグ代替の Track A（ふしぎなおくりもの配達員 0x023E 経路）は、日本語版ダイヤモンド（ADAJ v5）での読取専用の静的解析を完了しました。ScrCmd_023E（0x02045EA4）とハンドラテーブル（0x020F6208）が静的ARM9に固定配置されていることを確認しています。一方、実際に発火させる具体的な値の算出は安全上の制約により保留です。そのため、入口は既存のコトブキバグ（ASE）経路を前提とし、どちらでも必要となる共通基盤（DS ARM9ダンパー本体・安全監査・PC受信機）を先行して完成させています。",
       deliverables: [
         "ScrCmd_023E = 0x02045EA4（静的ARM9・固定配置）",
         "ハンドラテーブル = 0x020F6208（11×4）",
-        "type（16bit）直接到達範囲: 0x020F6208〜0x021F61E8 → セーブ/ボックス領域へは直接到達不可",
-        "間接ジャンプ候補: 静的BSS 0x021C7240（到達範囲内）"
+        "ADAJ v5 静的解析完了",
+        "発火値の算出は保留"
       ],
-      next: "sub5（+0x08 参照）で type = 0xD104 を指定した間接呼び出しが成立するかを設計監査側で検証します。"
+      next: "既存ASE経路を前提に先行進行し、Stage 4-A ダミーGBA実機試験の準備を進めます。"
     },
     {
       name: "Stage 1: PC基盤・検証", pct: 100, status: "完了", color: "emerald",
-      summary: "受信・GUI・GBA検証器 170テスト全合格",
-      detail: "PC側の受信処理、GUI、第3世代GBAセーブ検証器の実装が完了し、全170テストに合格しました。読み出したセーブデータの正当性（チェックサム・構造）をPC側で自動検証できる状態です。",
-      deliverables: ["PC受信モジュール", "操作用GUI", "第3世代GBAセーブ検証器", "自動テスト 170/170 PASS"],
-      next: "Stage 4 の凍結仕様整合・Windows配布パッケージ化に既存基盤を流用します。"
+      summary: "記録出力・初回セットアップ早見表統合・205/205",
+      detail: "PC受信機とGUI（NDS2 v1）に、テスト記録の出力機能（test_record.json / test_record.md、セーブファイルには非接触）と、Windows PC 初回セットアップ＆トラブル早見表（SETUP_QUICK_GUIDE.txt）を統合しました。受信・GUI側は 205/205 PASS、T4基盤を含むPC側全体では 257/257 PASS です。",
+      deliverables: ["PC受信機＆GUI（NDS2 v1）", "テスト記録出力 test_record.json / test_record.md", "初回セットアップ早見表 SETUP_QUICK_GUIDE.txt", "Windows起動パッケージ", "受信・GUI 205/205 PASS（T4含めPC側 257/257 PASS）"],
+      next: "実機投入前のオーナー Go/No-Go 最終確認シートと合わせて、Stage 4-A の準備に使います。"
     },
     {
-      name: "Stage 2: 無線DCF・T5", pct: 95, status: "証跡確認中", color: "amber",
-      summary: "T5全終了経路復元完了・証跡ログ確認中",
-      detail: "DS間の無線通信（DCF）経路の検証はほぼ完了しています。Muse により T5（0x020A9F30）の旧コールバックが、正常・タイムアウト・異常を含むすべての終了経路で復元されることが報告されました。復元前後のポインタ実測値と復元後の通信復帰ログなど、数値の証跡を確認中です。",
-      deliverables: ["無線DCF通信経路の検証", "T5 旧コールバック復元手順の設計"],
-      next: "T5復元の数値証跡を確認し、NDS2 v1 フレーム疎通テストへ進みます。"
+      name: "Stage 2: 無線DCF・T5", pct: 97, status: "往復検証を実行中", color: "amber",
+      summary: "T5復元の数値証跡完了・NDS2 v1往復検証中",
+      detail: "melonDSによる無線検証（Muse担当）では、T5 の旧コールバックが終了経路ごとに復元されることを示す数値証跡が完了しました。現在は、凍結済みの NDS2 v1 フレームを使った往復（送受信）検証を実行中です。",
+      deliverables: ["melonDS無線検証", "T5 コールバック復元の数値証跡", "NDS2 v1 凍結フレーム往復検証（実行中）"],
+      next: "NDS2 v1 凍結フレーム往復検証の結果を回収し、Stage 2 の完了判定に反映します。"
     },
     {
       name: "Stage 3: 転送仕様", pct: 100, status: "仕様凍結", color: "emerald",
       summary: "NDS2 v1 40Bヘッダ＋独立CRC-32確定",
-      detail: "DS→PC の転送プロトコル「NDS2 v1」を凍結しました。40バイトのヘッダと、独立した CRC-32 によるデータ整合性チェックを採用しています。以降の実装はすべてこの凍結仕様に合わせます。",
+      detail: "DS→PC の転送プロトコル「NDS2 v1」を凍結しました。40バイトのヘッダと、独立した CRC-32 によるデータ整合性チェックを採用しています。DS ARM9側の送信部とPC側の受信部は、この凍結仕様に合わせて実装・照合されています。",
       deliverables: ["NDS2 v1 仕様書（凍結版）", "40バイトヘッダ定義", "独立CRC-32整合性チェック"],
-      next: "DS側送信スタブとPC側受信処理が凍結仕様と一致しているかを照合します。"
+      next: "melonDSでの NDS2 v1 凍結フレーム往復検証により、DS側とPC側の一致を確認します。"
     },
     {
-      name: "Stage 4: GBA＆実機", pct: 75, status: "実装中", color: "sky",
-      summary: "凍結整合・Win配布PKG・記録シート出力完了",
-      detail: "PC側の凍結仕様（NDS2 v1）整合とWindows起動パッケージ化が完了し、全205テスト（受信・GUI・GBA検証・Windows配布 153 ＋ T4基盤 52）に合格しました。DS ARM9側の NDS2 v1 最小送信スタブと、実機テスト記録シートの仕様も受領済みです。さらに記録シート test_record.json の自動出力（許可リスト方式・個人情報除外・原子的保存・日本語Markdown生成）を実装し、新規42テストを含む全247テストに合格しました。",
-      deliverables: ["PC側 凍結仕様整合", "Windows起動パッケージ", "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）", "Slot-2 ゲート関数", "test_record_exporter.py（記録シート自動出力）"],
-      next: "実装完了後、オーナー承認ゲート②（ダミーGBA実機試験）の準備に入ります。"
+      name: "Stage 4: GBA＆実機", pct: 88, status: "ARM9実ビルド・監査PASS", color: "sky",
+      summary: "stage.elf実ビルド成功・R1〜R4違反0件 21/21",
+      detail: "DS ARM9 ステージ（slot2_flash_ro.c・nds2_sender.c・sha256.c）を devkitARM 16.1.0 で実際にコンパイル・リンクし、stage.elf のビルドに成功しました。最大スタック使用量は 104B で、上限の 256B 以内です。audit_stage_elf.py による R1〜R4 安全監査（書込み禁止コマンドの検出など）では、実ELFの違反は 0件、21/21 PASS でした。PC側の受信機・GUIも記録出力と早見表の統合まで完了しています。",
+      deliverables: ["DS ARM9 stage.elf（devkitARM 16.1.0 実ビルド）", "最大スタック使用量 104B（上限256B以内）", "audit_stage_elf.py R1〜R4 安全監査：実ELF違反0件", "ds_arm9_stage 21/21 PASS", "テスト記録出力・初回セットアップ早見表（PC側）"],
+      next: "次マイルストーン（オーナーゲート）：Stage 4-A ダミーGBA実機試験 → Stage 4-B 本番ポケモンGBA。"
     }
   ],
   team: [
     {
       name: "リーダー（DS GBAダンパー化）", short: "リーダー", icon: "L", status: "稼働中", color: "emerald",
-      task: "記録シート自動出力実装 → ロードマップ節目更新",
-      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。Track A（ADAJ v5）の静的解析を完了し、現在はPC側の凍結仕様整合とWindows起動パッケージ化を進めています。",
-      deliverables: ["Track A ADAJ v5 静的解析結果", "PC側 凍結仕様整合", "Windows起動パッケージ"],
-      next: "各AIの成果物を統合し、オーナー承認ゲートに向けた準備を整えます。"
+      task: "ARM9実ビルド＆R1〜R4監査PASS → ロードマップ88%更新",
+      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。devkitARM 16.1.0 で DS ARM9 ステージの実 stage.elf ビルド（最大スタック104B）と R1〜R4 安全監査（実ELF違反0件・21/21 PASS）を完了し、PC受信GUIへのテスト記録出力と初回セットアップ早見表の統合も行いました。",
+      deliverables: ["DS ARM9 stage.elf 実ビルド", "R1〜R4 安全監査スクリプト（21/21 PASS）", "PC受信GUI テスト記録出力統合"],
+      next: "各AIの成果物を統合し、Stage 4-A ダミーGBA実機試験（オーナーゲート）の準備を整えます。"
     },
     {
       name: "Claude（設計監査・仕様凍結）", short: "Claude", icon: "C", status: "稼働中", color: "emerald",
-      task: "DS ARM9側 NDS2 v1 最小送信スタブ提出済み → Track A監査",
-      detail: "設計監査と仕様凍結を担当。凍結版 NDS2 v1（40Bヘッダ＋独立CRC-32）と Slot-2 ゲート関数を提出済みで、現在はDS ARM9側の最小送信スタブ（Cテンプレート）を作成しています。",
-      deliverables: ["凍結版 NDS2 v1 仕様", "Slot-2 ゲート関数", "DS ARM9側 NDS2 v1 最小送信スタブ（作成中）"],
-      next: "Track A の BSS 間接ジャンプ候補（0x021C7240）の成立可否を検証します。"
+      task: "R1〜R4監査ルール提出 → sha256.c/stage.ld",
+      detail: "設計監査と仕様凍結を担当。ARM9向け厳密コンパイル条件と、書込み禁止コマンドを機械検査する R1〜R4 ELF安全監査ルールを提出済みです。現在は nds2_sender.c の残る未実装部（自前最小 sha256.c と stage.ld）の作成と、R4警告の妥当性確認を進めています。",
+      deliverables: ["NDS2 v1 凍結仕様", "ARM9厳密コンパイル条件", "R1〜R4 ELF安全監査ルール", "sha256.c / stage.ld（作成中）"],
+      next: "sha256.c と stage.ld を回収し、実ビルド済み stage.elf と突き合わせます。"
     },
     {
       name: "Muse（melonDS無線検証）", short: "Muse", icon: "M", status: "稼働中", color: "emerald",
-      task: "T5全終了経路復元完了 → 数値証跡提出・NDS2疎通テスト",
-      detail: "melonDSを使った無線通信の検証を担当。現在は T5（0x020A9F30）の旧コールバックが、正常終了・異常終了を含むすべての終了経路で復元されるかを実証しています。",
-      deliverables: ["melonDS無線検証結果", "T5 旧コールバック復元の実証（進行中）"],
-      next: "実証結果をまとめ、Stage 2 の完了判定に提出します。"
+      task: "T5数値証跡完了 → NDS2 v1 往復検証中",
+      detail: "melonDSを使った無線通信の検証を担当。T5 旧コールバック復元の数値証跡を完了し、現在は NDS2 v1 凍結フレームの往復検証を実行中です。",
+      deliverables: ["melonDS無線検証結果", "T5 コールバック復元の数値証跡", "NDS2 v1 凍結フレーム往復検証（実行中）"],
+      next: "往復検証の結果をまとめ、Stage 2 の完了判定に提出します。"
     },
     {
       name: "ChatGPT（UX・運用設計）", short: "ChatGPT", icon: "G", status: "稼働中", color: "emerald",
-      task: "test_record.json＆記録シート自動出力仕様 提出済み",
-      detail: "UXと運用設計を担当。オーナーが実機テスト時に迷わず記録・報告できるよう、DS Lite実機テスト記録シートと報告テンプレートを作成しています。",
-      deliverables: ["DS Lite実機テスト記録シート（作成中）", "報告テンプレート（作成中）"],
-      next: "記録シートをオーナー承認ゲート②の実機試験手順に組み込みます。"
+      task: "初回セットアップ早見表v1.0提出 → 5分前Go/No-Goシート",
+      detail: "UXと運用設計を担当。Windows PC 初回セットアップ＆3大トラブル30秒早見表 v1.0 を提出済みで、現在は実機投入5分前のオーナー Go/No-Go 最終確認シートを作成しています。",
+      deliverables: ["Windows PC 初回セットアップ＆3大トラブル30秒早見表 v1.0", "DS Lite実機テスト記録シート", "5分前 Go/No-Go 最終確認シート（作成中）"],
+      next: "Go/No-Go シートを Stage 4-A ダミーGBA実機試験の手順に組み込みます。"
     }
   ],
   gates: {
     note: "3件・すべて事前確認必須",
     items: [
       { name: "WEP/Open AP準備", status: "待機中", color: "amber" },
-      { name: "ダミーGBA実機試験", status: "準備中", color: "sky" },
-      { name: "本番ポケモンGBAダンプ", status: "未着手", color: "rose" }
+      { name: "Stage 4-A ダミーGBA実機試験", status: "準備中", color: "sky" },
+      { name: "Stage 4-B 本番ポケモンGBA", status: "未着手", color: "rose" }
     ]
   },
   updates: [
+    { time: "21:35", text: "ARM9 stage.elf実ビルド・安全監査PASS" },
+    { time: "21:25", text: "受信GUIに記録出力・セットアップ早見表統合" },
     { time: "21:10", text: "記録シート自動出力実装・42テスト追加合格" },
-    { time: "21:05", text: "Muse T5全終了経路復元完了（証跡確認中）" },
-    { time: "21:00", text: "Claude Track A監査：条件付きGo判定" },
-    { time: "20:55", text: "PC凍結仕様整合＋Win配布PKG完了（205合格）" }
+    { time: "21:05", text: "Muse T5全終了経路復元完了（証跡確認中）" }
   ]
 };
 /* ======================= ここから下は描画処理 ======================= */
