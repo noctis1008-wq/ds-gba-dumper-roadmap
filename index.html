@@ -271,13 +271,13 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   "title": "DS Lite GBAダンパー化",
-  "updated": "2026-12-24 00:08 JST",
-  "overall": 78,
+  "updated": "2026-12-24 00:20 JST",
+  "overall": 82,
   "kpis": [
     {
       "label": "",
-      "value": "ルートB: 3DS直結 実装・全84テスト PASS（実機PoC待ち）",
-      "short": "ルートB: 84/84 PASS"
+      "value": "ルートB: 3DS直結 v1.0.0 ZIP完成・全108テスト PASS（実機PoC待ち）",
+      "short": "ルートB: 108/108 PASS"
     },
     {
       "label": "",
@@ -379,16 +379,16 @@ const ROADMAP_DATA = {
     },
     {
       "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
-      "pct": 85,
-      "status": "実装・全テスト完了（実機Stage 4-0 PoC待ち）",
+      "pct": 92,
+      "status": "Round3監査反映・3DS配布ZIP v1.0.0完成（実機PoC待ち）",
       "color": "emerald",
-      "summary": "DS送信機(ds_wm_sender.elf・R1〜R5違反0)＆3DS受信NDS(gba_save_receiver_3ds.nds)完成・全84/84テストPASS",
-      "detail": "案A（ルーター不要・Open AP不要・PC不要の112B WMビーコンカルーセル方式）について、共有プロトコル(proto_n2b)・DS Lite ARM9送信機(ds_wm_sender.elf)・CFW 3DS用NDS受信アプリ(gba_save_receiver_3ds.nds, BlocksDS v2.1.0)の本実装と全自動テストを完了しました。DS送信機はADAJ v5実WMシンボルへリンクし、最大スタック144B(<256B)・R1〜R5読取専用Flash監査違反0件を達成。3DS受信NDSはBlocksDS arm7_dswifi解析によりWifi_SetPromiscuousMode(1)で802.11ビーコンがARM9生パケットハンドラへ転送されることを確認済みで、ロックフリーリングバッファ受信・SHA-256照合・第3世代ポケモン14セクション検証・原子的SD保存(.tmp→読戻しSHA-256→リネーム＋report.txt)を実装済みです。",
+      "summary": "カスタムARM7(W_RXFILTER=0x0601)・Muse WM競合ガード反映・3DS配布ZIP v1.0.0完成・全108/108 PASS",
+      "detail": "案A（ルーター不要・Open AP不要・PC不要の112B WMビーコンカルーセル方式）に3AI Round 3監査を全件反映し、配布ZIP NDS2-3DS-Direct-v1.0.0.zip（5ファイル・115,568B・SHA256SUMS 4/4一致）を完成させました。標準arm7_dswifi.elf逆アセンブルでIDLE時のW_RXFILTER=0x0000によるハードウェア段ビーコン遮断を特定し、カスタムARM7（arm7_beacon_rx.elf）で固定チャネル維持のままW_RXFILTER=0x0601／W_RXFILTER2=0x000Bを強制設定する改修を実施。DS送信機にはMuse指摘のWM既存状態チェック（0x021D7268/0x021D726C＋WMi_GetStatusAddress＋DC_InvalidateRange）とWM_SetGameInfo apiid=0x18厳密検証を追加し、全108/108テストPASS・最大スタック144B・R1〜R5読取専用監査違反0件を確認済みです。",
       "deliverables": [
-        "proto_n2b: 112Bフレーム・CRC32・SHA-256・802.11 Beacon/Nintendo IE(0xDD, 00:09:BF)パーサ（54/54 PASS）",
-        "ds_wm_sender.elf (65,780B): ADAJ v5 WM親機カルーセル＋読取専用Slot-2 Flash（最大スタック144B・R1〜R5違反0・モックWM E2E 14/14 PASS）",
-        "gba_save_receiver_3ds.nds (186,880B): BlocksDS v2.1.0・ヘッダ/ロゴCRC正常・DSモード生ビーコン受信＋原子的SD保存",
-        "Gen-3セーブ検証(g3save): TV-01〜04含む9/9 PASS ＋ 128KB全経路E2Eテスト7/7 PASS（計84/84 PASS）",
+        "proto_n2b: 112Bフレーム・CRC32・SHA-256・WMGameInfo 128B LE対応802.11 IEパーサ（64/64 PASS）",
+        "ds_wm_sender.elf (67KB): ADAJ v5 WM状態競合ガード＋apiid=0x18厳密検証＋読取専用Slot-2（最大スタック144B・R1〜R5違反0・28/28 PASS）",
+        "gba_save_receiver_3ds.nds (193,024B): カスタムARM7内蔵（W_RXFILTER=0x0601・Logo CRC 0xCF56 / Header CRC 0x882C正常）",
+        "配布ZIP NDS2-3DS-Direct-v1.0.0.zip (115,568B・5ファイル・SHA256SUMS 4/4一致) ＋ Gen-3/E2E検証（計108/108 PASS）",
         "ルートA（ルーター経由DCF v1.0.0）一式は無変更で完全保存"
       ],
       "next": "オーナーゲート：実機Stage 4-0 PoC（1KB決定論パターン）で3DSのTWiLight Menu++上からgba_save_receiver_3ds.ndsを起動し、DS Lite親機ビーコン捕捉→128KB本番吸い出しへ進みます。"
