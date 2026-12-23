@@ -274,17 +274,17 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
   title: "DS Lite GBAダンパー化",
-  updated: "2026-12-23 20:50 JST",
-  overall: 78,
+  updated: "2026-12-23 21:10 JST",
+  overall: 84,
   kpis: [
-    { label: "テスト", value: "170/170 PASS", short: "テスト 170/170" },
+    { label: "テスト", value: "247/247 PASS", short: "テスト 247/247" },
     { label: "", value: "AI 4系統稼働" },
     { label: "", value: "原本・Dropbox 読取専用保護", short: "原本 読取専用保護" }
   ],
   stages: [
     {
-      name: "Track A: 配達員ACE", pct: 70, status: "解析完了・次検証", color: "sky",
-      summary: "ADAJ v5アドレス確定。BSS間接ジャンプ候補発見",
+      name: "Track A: 配達員ACE", pct: 70, status: "条件付きGo・追加検証待ち", color: "sky",
+      summary: "ADAJ v5アドレス確定・Claude条件付きGo判定",
       detail: "日本語版ダイヤモンド（ADAJ v5）の配達員方式 0x023E について、読取専用の静的解析を完了しました。ScrCmd_023E は 0x02045EA4、11×4 ハンドラテーブルは 0x020F6208 にあり、どちらもオーバーレイではなく静的ARM9内にコールドブートから固定配置されています。",
       deliverables: [
         "ScrCmd_023E = 0x02045EA4（静的ARM9・固定配置）",
@@ -302,11 +302,11 @@ const ROADMAP_DATA = {
       next: "Stage 4 の凍結仕様整合・Windows配布パッケージ化に既存基盤を流用します。"
     },
     {
-      name: "Stage 2: 無線DCF・T5", pct: 90, status: "最終検証中", color: "amber",
-      summary: "T5旧コールバック復元をMuseで実証中",
-      detail: "DS間の無線通信（DCF）経路の検証はほぼ完了しています。残る課題は T5（0x020A9F30）の旧コールバックを、すべての終了経路で正しく復元できることの実証です。",
+      name: "Stage 2: 無線DCF・T5", pct: 95, status: "証跡確認中", color: "amber",
+      summary: "T5全終了経路復元完了・証跡ログ確認中",
+      detail: "DS間の無線通信（DCF）経路の検証はほぼ完了しています。Muse により T5（0x020A9F30）の旧コールバックが、正常・タイムアウト・異常を含むすべての終了経路で復元されることが報告されました。復元前後のポインタ実測値と復元後の通信復帰ログなど、数値の証跡を確認中です。",
       deliverables: ["無線DCF通信経路の検証", "T5 旧コールバック復元手順の設計"],
-      next: "melonDS上で T5 旧コールバックが全終了経路で復元されることを確認し、Stage 2 を完了させます。"
+      next: "T5復元の数値証跡を確認し、NDS2 v1 フレーム疎通テストへ進みます。"
     },
     {
       name: "Stage 3: 転送仕様", pct: 100, status: "仕様凍結", color: "emerald",
@@ -316,38 +316,38 @@ const ROADMAP_DATA = {
       next: "DS側送信スタブとPC側受信処理が凍結仕様と一致しているかを照合します。"
     },
     {
-      name: "Stage 4: GBA＆実機", pct: 65, status: "実装中", color: "sky",
-      summary: "凍結整合・Win配布PKG＋DS送信スタブ構築中",
-      detail: "GBAカートリッジからのセーブ読み出しと実機運用に向けて、PC側の凍結仕様整合とWindows起動パッケージ化、DS ARM9側の NDS2 v1 最小送信スタブの実装を並行して進めています。",
-      deliverables: ["PC側 凍結仕様整合", "Windows起動パッケージ", "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）", "Slot-2 ゲート関数"],
+      name: "Stage 4: GBA＆実機", pct: 75, status: "実装中", color: "sky",
+      summary: "凍結整合・Win配布PKG・記録シート出力完了",
+      detail: "PC側の凍結仕様（NDS2 v1）整合とWindows起動パッケージ化が完了し、全205テスト（受信・GUI・GBA検証・Windows配布 153 ＋ T4基盤 52）に合格しました。DS ARM9側の NDS2 v1 最小送信スタブと、実機テスト記録シートの仕様も受領済みです。さらに記録シート test_record.json の自動出力（許可リスト方式・個人情報除外・原子的保存・日本語Markdown生成）を実装し、新規42テストを含む全247テストに合格しました。",
+      deliverables: ["PC側 凍結仕様整合", "Windows起動パッケージ", "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）", "Slot-2 ゲート関数", "test_record_exporter.py（記録シート自動出力）"],
       next: "実装完了後、オーナー承認ゲート②（ダミーGBA実機試験）の準備に入ります。"
     }
   ],
   team: [
     {
       name: "リーダー（DS GBAダンパー化）", short: "リーダー", icon: "L", status: "稼働中", color: "emerald",
-      task: "ADAJ v5解析完了 → NDS2凍結整合＆Win起動PKG実装中",
+      task: "記録シート自動出力実装 → ロードマップ節目更新",
       detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。Track A（ADAJ v5）の静的解析を完了し、現在はPC側の凍結仕様整合とWindows起動パッケージ化を進めています。",
       deliverables: ["Track A ADAJ v5 静的解析結果", "PC側 凍結仕様整合", "Windows起動パッケージ"],
       next: "各AIの成果物を統合し、オーナー承認ゲートに向けた準備を整えます。"
     },
     {
       name: "Claude（設計監査・仕様凍結）", short: "Claude", icon: "C", status: "稼働中", color: "emerald",
-      task: "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）作成中",
+      task: "DS ARM9側 NDS2 v1 最小送信スタブ提出済み → Track A監査",
       detail: "設計監査と仕様凍結を担当。凍結版 NDS2 v1（40Bヘッダ＋独立CRC-32）と Slot-2 ゲート関数を提出済みで、現在はDS ARM9側の最小送信スタブ（Cテンプレート）を作成しています。",
       deliverables: ["凍結版 NDS2 v1 仕様", "Slot-2 ゲート関数", "DS ARM9側 NDS2 v1 最小送信スタブ（作成中）"],
       next: "Track A の BSS 間接ジャンプ候補（0x021C7240）の成立可否を検証します。"
     },
     {
       name: "Muse（melonDS無線検証）", short: "Muse", icon: "M", status: "稼働中", color: "emerald",
-      task: "T5 0x020A9F30 旧コールバック全終了経路復元を実証中",
+      task: "T5全終了経路復元完了 → 数値証跡提出・NDS2疎通テスト",
       detail: "melonDSを使った無線通信の検証を担当。現在は T5（0x020A9F30）の旧コールバックが、正常終了・異常終了を含むすべての終了経路で復元されるかを実証しています。",
       deliverables: ["melonDS無線検証結果", "T5 旧コールバック復元の実証（進行中）"],
       next: "実証結果をまとめ、Stage 2 の完了判定に提出します。"
     },
     {
       name: "ChatGPT（UX・運用設計）", short: "ChatGPT", icon: "G", status: "稼働中", color: "emerald",
-      task: "DS Lite実機テスト記録シート＆報告テンプレート作成中",
+      task: "test_record.json＆記録シート自動出力仕様 提出済み",
       detail: "UXと運用設計を担当。オーナーが実機テスト時に迷わず記録・報告できるよう、DS Lite実機テスト記録シートと報告テンプレートを作成しています。",
       deliverables: ["DS Lite実機テスト記録シート（作成中）", "報告テンプレート（作成中）"],
       next: "記録シートをオーナー承認ゲート②の実機試験手順に組み込みます。"
@@ -362,10 +362,10 @@ const ROADMAP_DATA = {
     ]
   },
   updates: [
-    { time: "20:46", text: "Track A ADAJ v5 0x023E静的解析完了（BSS 0x021C7240間接候補発見）" },
-    { time: "20:44", text: "Claude凍結版NDS2 v1(40B+独立CRC)＆Slot-2ゲート関数受領" },
-    { time: "20:41", text: "第3世代GBAセーブ検証器実装＆全170テスト合格" },
-    { time: "20:38", text: "MuseをT5復元実証へ切替、全AI並列稼働を継続" }
+    { time: "21:10", text: "記録シート自動出力実装・42テスト追加合格" },
+    { time: "21:05", text: "Muse T5全終了経路復元完了（証跡確認中）" },
+    { time: "21:00", text: "Claude Track A監査：条件付きGo判定" },
+    { time: "20:55", text: "PC凍結仕様整合＋Win配布PKG完了（205合格）" }
   ]
 };
 /* ======================= ここから下は描画処理 ======================= */
