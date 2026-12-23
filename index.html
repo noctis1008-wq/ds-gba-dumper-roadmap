@@ -269,9 +269,9 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
 /* =====================================================================
  * ROADMAP_DATA — 更新はこのブロックだけを編集してください
  * ===================================================================== */
-const ROADMAP_DATA =     {
+const ROADMAP_DATA =         {
         "title": "DS Lite GBAダンパー化",
-        "updated": "2026-12-24 06:50 JST",
+        "updated": "2026-12-24 07:46 JST",
         "overall": 88,
         "kpis": [
             {
@@ -281,8 +281,8 @@ const ROADMAP_DATA =     {
             },
             {
                 "label": "",
-                "value": "ルートA（ルーター経由 v1.0.0・335/335 PASS）保存済み",
-                "short": "ルートA v1.0保存"
+                "value": "ルートA DP_Remote版 v1.0.0 完成（Stage-1 292B・Unicorn 45/45・中継 14/14 PASS）／ルーター経由 v1.0.0 保存済み",
+                "short": "DP_Remote版 v1.0.0"
             },
             {
                 "label": "",
@@ -378,6 +378,24 @@ const ROADMAP_DATA =     {
                 "next": "保存状態を維持します。ルートB が成立しない場合の代替手段として保持します。"
             },
             {
+                "name": "ルートA（DP_Remote版）: Wi-Fi AP → Windows PC",
+                "pct": 98,
+                "status": "v1.0.0 完成（Round 6 3AI反映・実機テストはオーナーゲート）",
+                "color": "emerald",
+                "summary": "DP_Remote（GTS）で Stage-1（TCP・292B）を実行 → Stage-2 が GBA 128KB を読み取り専用で読取り → Wi-Fi AP 経由で PC 中継 → 無改造 nds2_receiver.py が保存",
+                "detail": "Wi-Fi AP（パスワードなし／WEP）を用意できる前提で、ダイヤモンドの公開 ASE/ACE 環境と DP_Remote を使い、GTS 接続中に PC から Stage-1 を送り込む方式です。Stage-1（TCP 版、0x023B0000 でその場実行）は PC の TCP 47100 へ接続して Stage-2 を受け取り、0x023B0200 に配置して起動します。Stage-2（3,756B、0x023B0200 リンク）は GBA セーブ 128KB を読み取り専用で読み、UDP 47101 で PC の中継スクリプト dp_route_a_companion.py へ送ります。中継スクリプトは受け取った NDS2 パケットを PC 内部の 127.0.0.1:47002 へ渡し、無改造の nds2_receiver.py（receive --udp）が 128KB の .sav として保存します。Round 6 では Claude の提案どおり TCP 方式に切り替えて 292B 以内に収め、Muse の指摘に基づき Main Arena 境界ガード（*(u32*)0x027FFDA0 <= 0x023B0000 かつ *(u32*)0x027FFDC4 >= 0x023D4000、外れた場合はソケットを開かず r0=1 で復帰）を追加しました。ChatGPT の初心者向け手順書ドラフトは、実際のコマンド・ポート・SHA-256・起動／成功ログを埋めて完成版にしています。patch_stage1.py は devkitARM や ELF がない Windows でも IP を書き込めるよう、内容検索による代替処理を追加しました。既存のルーター経由ルートA v1.0.0（NDS2-Dumper-Win-v1.0.0.zip）とルートB 方法A v1.2.1 は変更せず保存しています。実機での動作は未確認です。",
+                "deliverables": [
+                    "stage1_dp_remote.bin（292B・上限292B以内・Main Arena 境界ガード付き）",
+                    "stage2_gba_wifi_sender.bin（3,756B・0x023B0200）",
+                    "dp_route_a_companion.py（TCP 47100 配信＋UDP 47101 → 127.0.0.1:47002 中継）",
+                    "patch_stage1.py（PC の IP 書き込み・Windows 対応）",
+                    "README_DP_Remote_手順書.md（初心者向け日本語手順書・完成版）",
+                    "配布ZIP NDS2-DP-Remote-RouteA-v1.0.0.zip（SHA256SUMS 6/6 一致）",
+                    "Unicorn Stage-1 試験 45/45 PASS・PC 中継＋無改造受信機 14/14 PASS"
+                ],
+                "next": "実機テスト（DS Lite＋ダイヤモンド＋Wi-Fi AP＋Windows PC）はオーナーゲートです。SIMなしAndroid のテザリング／Wi-Fi共有で DS から PC の TCP 47100・UDP 47101 へ届くかの確認が必要です。"
+            },
+            {
                 "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
                 "pct": 98,
                 "status": "方法A（マジコン不使用）v1.2.1 完成・3AI Round 4 全完了（実機は入口セーブ準備待ち）",
@@ -403,70 +421,75 @@ const ROADMAP_DATA =     {
                 "icon": "L",
                 "status": "稼働中",
                 "color": "emerald",
-                "task": "Muse Round 4 指摘反映・方法A v1.2.1（0x023B0000）配布ZIP作成",
-                "detail": "プロジェクト全体の進行管理と各AIへの作業分担を担当。Muse の Round 4 検証結果を回収し、ds_wm_sender.bin のデフォルト配置を 0x02300000 から 0x023B0000 へ移設、メインアリーナ境界ガード（不合格時 -6 復帰）と復帰前キー解放待ちを追加して再ビルド・全テスト・監査を実施し、配布ZIP NDS2-3DS-Direct-MethodA-v1.2.1.zip を作成しました。ルートA v1.0.0 と v1.0.0/v1.1.0/方法A v1.2.0 ZIP は変更せず保存しています。",
+                "task": "Round 6 3AI結果の統合・DP_Remote版 ルートA v1.0.0 配布ZIP作成",
+                "detail": "プロジェクト全体の進行管理と各AIへの作業分担を担当。Round 6 の3AI結果を統合し、Stage-1 に Main Arena 境界ガードを追加（292B）、初心者向け日本語手順書を実コマンド・実ログで完成させ、配布ZIP NDS2-DP-Remote-RouteA-v1.0.0.zip を作成しました。ルーター経由ルートA v1.0.0 とルートB 方法A v1.2.1 は変更せず保存しています。",
                 "deliverables": [
-                    "ds_wm_sender.bin（7,120 B・0x023B0000）",
-                    "配布ZIP NDS2-3DS-Direct-MethodA-v1.2.1.zip（SHA256SUMS 7/7一致）",
-                    ".bin 単位 R1〜R5 監査 44/44 PASS・全415/415 PASS"
+                    "stage1_dp_remote.bin（292B・アリーナガード付き）",
+                    "NDS2-DP-Remote-RouteA-v1.0.0.zip（SHA256SUMS 6/6一致）",
+                    "Unicorn 45/45 PASS・中継 14/14 PASS"
                 ],
-                "next": "入口セーブ準備後の実機 Stage 4-0 に備えます。"
+                "next": "実機テスト（オーナーゲート）に備えます。"
             },
             {
                 "name": "Claude（設計監査・仕様凍結）",
                 "short": "Claude",
                 "icon": "C",
-                "status": "Round 4 完了",
+                "status": "Round 6 完了",
                 "color": "emerald",
-                "task": "方法A ds_wm_sender.bin の実機向け設計監査（Round 4）",
-                "detail": "設計監査と仕様凍結を担当。方法A の ds_wm_sender.bin をレビューし、DS の X ボタンが読む EXTKEYIN 0x04000136 は ARM7 専用 I/O で ARM9 からは読めないという重大指摘を提出しました。この指摘を受け、KEYINPUT 0x04000130 のみへの統一、128KBダンプ操作の [START] への変更、専用4KBスタック、.bin 単位の R1〜R5 監査を反映済みです。",
+                "task": "TCP版 Stage-1 ローダ（292B以内）の命令削減・エッジケース監査（Round 6）",
+                "detail": "設計監査を担当。UDPカルーセル版 Stage-1 が 428B で上限を超えたため、TCP版への切り替えを提案しました。Round 6 では、レジスタ制約（呼び出しをまたいで保持できるのは r4）、Stage-2 起動前に TCP ソケットを閉じてソケット枠の競合を避けること、失敗経路でのソケット解放、リテラルプールの配置などを監査しました。TCP版 Stage-1 は 292B 以内に収まっています。",
                 "deliverables": [
                     "Round 4 レビュー（ARM7専用キーレジスタ指摘）",
                     "KEYINPUT 0x04000130 統一・[START] 変更の提案",
                     "専用4KBスタック・.bin 監査の提案"
                 ],
-                "next": "Round 4 完了。入口側ローダとの接続条件（ジャンプ前のキャッシュ保守）は文書に明記済み。"
+                "next": "Round 6 完了。実機テスト結果の監査に備えます。"
             },
             {
                 "name": "Muse（melonDS無線検証）",
                 "short": "Muse",
                 "icon": "M",
-                "status": "Round 4 完了",
+                "status": "Round 6 完了",
                 "color": "emerald",
-                "task": "方法A ADAJ v5 RAM安全性・入力レジスタ・終了挙動検証（Round 4）",
-                "detail": "melonDSを使った無線通信の検証を担当。Round 4 で、旧配置 0x02300000〜0x02323FFF がヒープ3の空きブロック内にあり危険であること、安全な代替が 0x023B0000〜0x023D3FFF（メインアリーナ未使用領域）であることを報告しました。あわせて EXTKEYIN は ARM9 から読めないこと（Claude と一致）、終了は完全な巻き戻し後に bx lr で正常復帰すべきこと、起動前アリーナ境界ガードと復帰前キー解放待ちを推奨しました。指摘はすべて v1.2.1 に反映済みです。",
+                "task": "ADAJ v5 SOC_* ソケットAPI 静的解析・Main Arena 安全性確認（Round 6）",
+                "detail": "静的解析を担当。ADAJ v5 の SOC_Socket / SOC_Connect / SOC_Recv / SOC_Close のアドレスと SOCSockAddrIn の形式を確認しました。あわせて、Stage-1 実行前に Main Arena の下端・上端が 0x023B0000〜0x023D3FFF を含むかを検査する境界ガードを推奨しました。このガードは v1.0.0 の Stage-1 に反映済みです。",
                 "deliverables": [
                     "ROUND4_RAM_KEY_EXIT_2026-12-24.md（RAM安全性・キー・終了挙動）",
                     "安全領域 0x023B0000〜0x023D3FFF の提示",
                     "アリーナ境界ガード・復帰前キー解放待ちの推奨",
                     "ADAJ v5 実DCF/WMシンボル・ABI の確定"
                 ],
-                "next": "Round 4 完了。実機 Stage 4-0 の結果確認に備えます。"
+                "next": "Round 6 完了。実機テスト結果の確認に備えます。"
             },
             {
                 "name": "ChatGPT（UX・運用設計）",
                 "short": "ChatGPT",
                 "icon": "G",
-                "status": "Round 4 完了",
+                "status": "Round 6 完了",
                 "color": "emerald",
-                "task": "方法A 仕様書・3DSペアリング手順書の作成（Round 4）",
-                "detail": "UXと運用設計を担当。方法A 向けに作成した METHOD_A_PAYLOAD_INTERFACE.txt と METHOD_A_3DS_PAIRING_QUICK_GUIDE.txt を、v1.2.1 向けに更新しました（配置 0x023B0000、新しい .bin のサイズ・SHA-256、アリーナ境界ガード、キャッシュ保守関数アドレスを記載）。両文書は配布ZIP v1.2.1 に同梱しています。",
+                "task": "初心者向け日本語手順書の更新（中継スクリプト＋SIMなしAndroid AP対応）（Round 6）",
+                "detail": "UXと運用設計を担当。Wi-Fi AP 経由・DP_Remote・PC 受信ルートの初心者向けセットアップ＆実機テスト手順書ドラフトを作成しました（Android テザリング、Windows 11 の注意点、DNS 設定、3つのウィンドウの起動順、安全な中止手順）。ドラフトの未確定箇所は、実際のコマンド・ポート・SHA-256・ログで埋めて完成版 README_DP_Remote_手順書.md とし、配布ZIPに同梱しました。",
                 "deliverables": [
                     "METHOD_A_PAYLOAD_INTERFACE.txt（提出・同梱済み）",
                     "METHOD_A_3DS_PAIRING_QUICK_GUIDE.txt（提出・同梱済み）",
                     "Go/No-Go 最終確認シート",
                     "TEST_DAY_RUNBOOK_15MIN（15分進行台本）"
                 ],
-                "next": "入口セーブ準備後の実機 Stage 4-0 向け手順の最終確認を進めます。"
+                "next": "Round 6 完了。実機テスト当日の手順確認に備えます。"
             }
         ],
         "gates": {
-            "note": "ルートB 実機確認はオーナーゲート",
+            "note": "ルートA DP_Remote版・ルートB の実機確認はオーナーゲート",
             "items": [
                 {
                     "name": "ルートA（ルーター経由DCF v1.0.0）",
                     "status": "保存済み・選択肢として利用可",
                     "color": "emerald"
+                },
+                {
+                    "name": "ルートA DP_Remote版 v1.0.0 実機テスト",
+                    "status": "ソフトウェア完成・実機テスト待ち・オーナーゲート",
+                    "color": "rose"
                 },
                 {
                     "name": "ルートB 設計・ビルド",
@@ -481,6 +504,10 @@ const ROADMAP_DATA =     {
             ]
         },
         "updates": [
+            {
+                "time": "07:46",
+                "text": "ルートA DP_Remote版 v1.0.0 完成：Round 6 3AI結果を統合。Stage-1（TCP）に Main Arena 境界ガードを追加し 292B（上限292B以内）、Unicorn 45/45 PASS・PC中継＋無改造受信機 14/14 PASS。初心者向け日本語手順書を完成させ、NDS2-DP-Remote-RouteA-v1.0.0.zip を作成。ルーター経由ルートA v1.0.0・ルートB 方法A v1.2.1 は保存。実機テストはオーナーゲート"
+            },
             {
                 "time": "06:50",
                 "text": "方法A v1.2.1 完成：3AI Round 4 全完了。Muse指摘を反映し配置を 0x02300000（ヒープ3内）→ 0x023B0000（メインアリーナ安全領域）へ移設、アリーナ境界ガード（-6 復帰）と復帰前キー解放待ちを追加。.bin R1〜R5監査 44/44 PASS・全415/415 PASS・NDS2-3DS-Direct-MethodA-v1.2.1.zip。実機Stage 4-0は入口セーブ準備待ち"
