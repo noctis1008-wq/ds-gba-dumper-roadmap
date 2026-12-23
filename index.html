@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DS Lite GBAダンパー化 — ライブロードマップ</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --panel:#141c36; --panel2:#1a2446; --line:#26325a;
+  --text:#e8ecf8; --muted:#97a3c6; --accent:#6ea8ff;
+  --sky:#38bdf8; --emerald:#34d399; --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --r:12px;
+}
+html[data-theme="light"]{
+  --bg:#eef2f9; --bg2:#e4eaf5; --panel:#ffffff; --panel2:#f4f7fc; --line:#d3dbea;
+  --text:#16203a; --muted:#5b6786; --accent:#2563eb;
+  --sky:#0284c7; --emerald:#059669; --amber:#b45309; --rose:#e11d48; --violet:#7c3aed;
+  --shadow:0 10px 30px rgba(30,41,80,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100dvh;overflow:hidden}
+body{
+  font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%, var(--bg2), var(--bg));
+  color:var(--text); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:10px;padding:10px 14px 12px}
+
+/* ---------- Header ---------- */
+.header{display:flex;align-items:center;gap:14px;min-height:52px;min-width:0;padding:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:13px;flex:none}
+h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid var(--line);background:var(--panel2)}
+.live{color:var(--emerald);border-color:color-mix(in srgb,var(--emerald) 40%,transparent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 color-mix(in srgb,var(--emerald) 70%,transparent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--emerald) 70%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.overall{display:flex;align-items:center;gap:8px}
+.overall b{font-size:18px;color:var(--accent)}
+.minibar{width:90px;height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.minibar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#38bdf8)}
+.kpis{display:flex;gap:8px;margin-left:auto}
+.kpi{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.kpi b{color:var(--emerald)}
+.kpi .short{display:none}
+.headright{display:flex;align-items:center;gap:8px}
+.updated{font-size:12px;color:var(--muted);white-space:nowrap}
+.theme{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:16px;display:grid;place-items:center}
+
+/* ---------- Tabs (mobile) ---------- */
+.tabs{display:none;gap:6px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+.tabs button{flex:1;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+/* ---------- Section titles ---------- */
+.sec-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.sec-title small{font-weight:600;letter-spacing:0}
+
+/* ---------- Pipeline ---------- */
+.pipeline-wrap{display:flex;flex-direction:column;min-height:0}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stage{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:10px 12px 11px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:transform .15s,border-color .15s;overflow:hidden}
+.stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.stage:hover,.stage:focus-visible,.aicard:hover,.aicard:focus-visible{transform:translateY(-2px);border-color:var(--c,var(--accent));outline:none}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stage-name{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-pct{font-size:20px;font-weight:800;color:var(--c)}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--p);background:var(--c);border-radius:99px}
+.stage-sum{font-size:11.5px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-sky{--c:var(--sky)} .c-emerald{--c:var(--emerald)} .c-amber{--c:var(--amber)} .c-rose{--c:var(--rose)} .c-violet{--c:var(--violet)}
+
+/* ---------- Bottom ---------- */
+.bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;min-height:0}
+.bottom>*{min-width:0}
+.panel{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.panel .sec-title{padding:0 2px}
+.ai-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.aicard{text-align:left;display:flex;flex-direction:column;gap:6px;justify-content:center;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;transition:transform .15s,border-color .15s;min-height:0;overflow:hidden}
+.ai-head{display:flex;align-items:center;gap:8px}
+.avatar{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--c);flex:none}
+.ai-name{font-size:13px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-name .short{display:none}
+.ai-role{font-size:11px;color:var(--muted)}
+.ai-task{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ai-next{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.right{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+.gates{display:flex;flex-direction:column;gap:6px}
+.gate{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+.gate .num{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.gate .gname{flex:1;font-size:13px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gate .gnote{font-size:11px;color:var(--muted);white-space:nowrap}
+.updates{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.upd{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.upd time{font-size:12px;font-weight:800;color:var(--accent);flex:none}
+.upd span{font-size:12.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(4,8,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50}
+.modal.open{display:grid}
+.dialog{width:min(640px,100%);max-height:88dvh;overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.dlg-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.dlg-head h2{font-size:18px;font-weight:800;flex:1}
+.close{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+.dlg-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.dlg-meta .bar{flex:1;min-width:120px}
+.dlg h3{font-size:12px;color:var(--muted);letter-spacing:.06em;margin:12px 0 5px}
+.dlg p{font-size:13.5px;line-height:1.7}
+.dlg ul{padding-left:18px;font-size:13.5px;line-height:1.7}
+.nextbox{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:13.5px;line-height:1.6}
+
+/* ---------- Compact desktop heights ---------- */
+@media (min-width:1024px) and (max-height:760px){
+  .app{gap:8px;padding:8px 12px 10px}
+  .stage{padding:8px 11px 9px;gap:4px}
+  .aicard{padding:8px 11px;gap:4px}
+  .ai-task{-webkit-line-clamp:2}
+}
+
+@media (min-width:1024px) and (max-width:1279px){
+  .header{gap:10px}
+  .kpis{gap:6px}
+  .kpi{font-size:11px;padding:4px 7px}
+  h1{font-size:16px}
+  .minibar{width:64px}
+}
+@media (min-width:1024px) and (max-width:1100px){
+  .updated{display:none}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  .stage{padding-left:10px;padding-right:8px}
+  .stage-name{font-size:11.5px;letter-spacing:-.03em}
+  .stage-pct{font-size:16px}
+  .ai-name{font-size:11.5px;letter-spacing:-.03em}
+  .avatar{width:24px;height:24px}
+}
+/* ---------- Mobile / tablet ---------- */
+@media (max-width:1023px){
+  .app{grid-template-rows:auto auto auto 1fr;gap:8px;padding:8px}
+  .header{flex-wrap:wrap;gap:6px 10px;min-height:0;padding:8px 10px}
+  h1{font-size:15px}
+  .logo{width:28px;height:28px;font-size:11px}
+  .kpis{order:5;width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .kpi .full{display:none}
+  .kpi .short{display:inline}
+  .kpi{font-size:10.5px;padding:4px 2px;text-align:center;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  .headright{margin-left:auto}
+  .updated{font-size:10.5px}
+  .minibar{width:56px}
+  .overall b{font-size:15px}
+  .tabs{display:flex}
+  .bottom{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  body[data-tab="ai"] .pipeline-wrap{display:none}
+  body[data-tab="progress"] .bottom{display:none}
+  .pipeline{grid-template-columns:1fr;gap:7px;flex:1}
+  .pipeline-wrap{display:flex}
+  .pipeline{grid-template-rows:repeat(5,minmax(0,1fr))}
+  .stage{justify-content:center;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:9px 10px 9px 13px}
+  .stage-top{width:100%}
+  .stage .bar{width:100%}
+  .stage-sum{-webkit-line-clamp:2;width:100%}
+  .right{grid-template-rows:auto auto}
+  .ai-grid{grid-template-rows:auto auto}
+  .aicard{padding:8px 9px;gap:4px}
+  .ai-name{font-size:12px}
+  .ai-role{display:none}
+  .ai-name .full{display:none}
+  .ai-name .short{display:inline}
+  .aicard .badge{margin-left:auto}
+  .avatar{width:22px;height:22px;font-size:11px}
+  .ai-task{font-size:11.5px;-webkit-line-clamp:3}
+  .ai-next{display:none}
+  .badge{font-size:10px;padding:1px 6px}
+  .panel{padding:8px 9px}
+  .gate{padding:5px 8px}
+  .gate .gname{font-size:12px}
+  .gate .gnote{display:none}
+  .upd{padding:4px 8px}
+  .upd span{font-size:11.5px}
+}
+@media (max-width:1023px) and (max-height:760px){
+  .ai-task{-webkit-line-clamp:2}
+  .app{gap:6px;padding:6px}
+  .header{padding:6px 8px;gap:4px 8px}
+  .stage{padding:6px 9px 6px 12px;gap:3px 8px}
+  .stage-name{font-size:13px}
+  .stage-pct{font-size:17px}
+  .aicard{padding:6px 8px;gap:3px}
+  .gate{padding:4px 8px}
+  .upd{padding:3px 8px}
+  .panel{padding:6px 8px}
+  .sec-title{margin-bottom:4px}
+  .tabs button{padding:5px 10px}
+}
+@media (max-width:480px) and (max-height:760px){
+  .ai-grid{gap:6px}
+  .aicard{padding:5px 7px}
+  .ai-task{font-size:11px;line-height:1.35}
+  .gate{padding:3px 8px}
+  .gates{gap:4px}
+  .upd{padding:2px 8px}
+  .updates{gap:4px}
+  .right{gap:6px}
+  .bottom{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="progress">
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">DS</div>
+      <h1 id="title"></h1>
+      <span class="pill live"><span class="dot"></span>LIVE</span>
+    </div>
+    <div class="overall pill" title="全体進捗"><span>全体</span><b id="overallPct"></b>
+      <span class="minibar"><i id="overallBar"></i></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="headright">
+      <span class="updated" id="updated"></span>
+      <button class="theme" id="themeBtn" aria-label="テーマ切替" title="ライト/ダーク切替">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="表示切替">
+    <button role="tab" data-tab="progress" aria-selected="true">全体進捗（5ステージ）</button>
+    <button role="tab" data-tab="ai" aria-selected="false">AI稼働・ゲート・ログ</button>
+  </nav>
+
+  <section class="pipeline-wrap" aria-label="5ステージ進捗">
+    <div class="sec-title"><span>プロジェクト・パイプライン</span><small>カードをクリックで詳細</small></div>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+
+  <main class="bottom">
+    <section class="panel" aria-label="AIチーム稼働状況">
+      <div class="sec-title"><span>AIチーム稼働状況</span><small>カードをクリックで詳細</small></div>
+      <div class="ai-grid" id="aiGrid"></div>
+    </section>
+    <div class="right">
+      <section class="panel" aria-label="オーナー承認ゲート">
+        <div class="sec-title"><span>オーナー承認ゲート</span><small id="gateNote"></small></div>
+        <div class="gates" id="gates"></div>
+      </section>
+      <section class="panel" aria-label="最新アップデート">
+        <div class="sec-title"><span>最新アップデート</span><small>直近4件</small></div>
+        <div class="updates" id="updates"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog dlg">
+    <div class="dlg-head">
+      <h2 id="dlgTitle"></h2>
+      <button class="close" id="dlgClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="dlg-meta" id="dlgMeta"></div>
+    <div id="dlgBody"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+ * ROADMAP_DATA — 更新はこのブロックだけを編集してください
+ * ===================================================================== */
+const ROADMAP_DATA = {
+  title: "DS Lite GBAダンパー化",
+  updated: "2026-12-23 20:50 JST",
+  overall: 78,
+  kpis: [
+    { label: "テスト", value: "170/170 PASS", short: "テスト 170/170" },
+    { label: "", value: "AI 4系統稼働" },
+    { label: "", value: "原本・Dropbox 読取専用保護", short: "原本 読取専用保護" }
+  ],
+  stages: [
+    {
+      name: "Track A: 配達員ACE", pct: 70, status: "解析完了・次検証", color: "sky",
+      summary: "ADAJ v5アドレス確定。BSS間接ジャンプ候補発見",
+      detail: "日本語版ダイヤモンド（ADAJ v5）の配達員方式 0x023E について、読取専用の静的解析を完了しました。ScrCmd_023E は 0x02045EA4、11×4 ハンドラテーブルは 0x020F6208 にあり、どちらもオーバーレイではなく静的ARM9内にコールドブートから固定配置されています。",
+      deliverables: [
+        "ScrCmd_023E = 0x02045EA4（静的ARM9・固定配置）",
+        "ハンドラテーブル = 0x020F6208（11×4）",
+        "type（16bit）直接到達範囲: 0x020F6208〜0x021F61E8 → セーブ/ボックス領域へは直接到達不可",
+        "間接ジャンプ候補: 静的BSS 0x021C7240（到達範囲内）"
+      ],
+      next: "sub5（+0x08 参照）で type = 0xD104 を指定した間接呼び出しが成立するかを設計監査側で検証します。"
+    },
+    {
+      name: "Stage 1: PC基盤・検証", pct: 100, status: "完了", color: "emerald",
+      summary: "受信・GUI・GBA検証器 170テスト全合格",
+      detail: "PC側の受信処理、GUI、第3世代GBAセーブ検証器の実装が完了し、全170テストに合格しました。読み出したセーブデータの正当性（チェックサム・構造）をPC側で自動検証できる状態です。",
+      deliverables: ["PC受信モジュール", "操作用GUI", "第3世代GBAセーブ検証器", "自動テスト 170/170 PASS"],
+      next: "Stage 4 の凍結仕様整合・Windows配布パッケージ化に既存基盤を流用します。"
+    },
+    {
+      name: "Stage 2: 無線DCF・T5", pct: 90, status: "最終検証中", color: "amber",
+      summary: "T5旧コールバック復元をMuseで実証中",
+      detail: "DS間の無線通信（DCF）経路の検証はほぼ完了しています。残る課題は T5（0x020A9F30）の旧コールバックを、すべての終了経路で正しく復元できることの実証です。",
+      deliverables: ["無線DCF通信経路の検証", "T5 旧コールバック復元手順の設計"],
+      next: "melonDS上で T5 旧コールバックが全終了経路で復元されることを確認し、Stage 2 を完了させます。"
+    },
+    {
+      name: "Stage 3: 転送仕様", pct: 100, status: "仕様凍結", color: "emerald",
+      summary: "NDS2 v1 40Bヘッダ＋独立CRC-32確定",
+      detail: "DS→PC の転送プロトコル「NDS2 v1」を凍結しました。40バイトのヘッダと、独立した CRC-32 によるデータ整合性チェックを採用しています。以降の実装はすべてこの凍結仕様に合わせます。",
+      deliverables: ["NDS2 v1 仕様書（凍結版）", "40バイトヘッダ定義", "独立CRC-32整合性チェック"],
+      next: "DS側送信スタブとPC側受信処理が凍結仕様と一致しているかを照合します。"
+    },
+    {
+      name: "Stage 4: GBA＆実機", pct: 65, status: "実装中", color: "sky",
+      summary: "凍結整合・Win配布PKG＋DS送信スタブ構築中",
+      detail: "GBAカートリッジからのセーブ読み出しと実機運用に向けて、PC側の凍結仕様整合とWindows起動パッケージ化、DS ARM9側の NDS2 v1 最小送信スタブの実装を並行して進めています。",
+      deliverables: ["PC側 凍結仕様整合", "Windows起動パッケージ", "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）", "Slot-2 ゲート関数"],
+      next: "実装完了後、オーナー承認ゲート②（ダミーGBA実機試験）の準備に入ります。"
+    }
+  ],
+  team: [
+    {
+      name: "リーダー（DS GBAダンパー化）", short: "リーダー", icon: "L", status: "稼働中", color: "emerald",
+      task: "ADAJ v5解析完了 → NDS2凍結整合＆Win起動PKG実装中",
+      detail: "プロジェクト全体の進行管理と各AIへの作業分担を担当。Track A（ADAJ v5）の静的解析を完了し、現在はPC側の凍結仕様整合とWindows起動パッケージ化を進めています。",
+      deliverables: ["Track A ADAJ v5 静的解析結果", "PC側 凍結仕様整合", "Windows起動パッケージ"],
+      next: "各AIの成果物を統合し、オーナー承認ゲートに向けた準備を整えます。"
+    },
+    {
+      name: "Claude（設計監査・仕様凍結）", short: "Claude", icon: "C", status: "稼働中", color: "emerald",
+      task: "DS ARM9側 NDS2 v1 最小送信スタブ（Cテンプレート）作成中",
+      detail: "設計監査と仕様凍結を担当。凍結版 NDS2 v1（40Bヘッダ＋独立CRC-32）と Slot-2 ゲート関数を提出済みで、現在はDS ARM9側の最小送信スタブ（Cテンプレート）を作成しています。",
+      deliverables: ["凍結版 NDS2 v1 仕様", "Slot-2 ゲート関数", "DS ARM9側 NDS2 v1 最小送信スタブ（作成中）"],
+      next: "Track A の BSS 間接ジャンプ候補（0x021C7240）の成立可否を検証します。"
+    },
+    {
+      name: "Muse（melonDS無線検証）", short: "Muse", icon: "M", status: "稼働中", color: "emerald",
+      task: "T5 0x020A9F30 旧コールバック全終了経路復元を実証中",
+      detail: "melonDSを使った無線通信の検証を担当。現在は T5（0x020A9F30）の旧コールバックが、正常終了・異常終了を含むすべての終了経路で復元されるかを実証しています。",
+      deliverables: ["melonDS無線検証結果", "T5 旧コールバック復元の実証（進行中）"],
+      next: "実証結果をまとめ、Stage 2 の完了判定に提出します。"
+    },
+    {
+      name: "ChatGPT（UX・運用設計）", short: "ChatGPT", icon: "G", status: "稼働中", color: "emerald",
+      task: "DS Lite実機テスト記録シート＆報告テンプレート作成中",
+      detail: "UXと運用設計を担当。オーナーが実機テスト時に迷わず記録・報告できるよう、DS Lite実機テスト記録シートと報告テンプレートを作成しています。",
+      deliverables: ["DS Lite実機テスト記録シート（作成中）", "報告テンプレート（作成中）"],
+      next: "記録シートをオーナー承認ゲート②の実機試験手順に組み込みます。"
+    }
+  ],
+  gates: {
+    note: "3件・すべて事前確認必須",
+    items: [
+      { name: "WEP/Open AP準備", status: "待機中", color: "amber" },
+      { name: "ダミーGBA実機試験", status: "準備中", color: "sky" },
+      { name: "本番ポケモンGBAダンプ", status: "未着手", color: "rose" }
+    ]
+  },
+  updates: [
+    { time: "20:46", text: "Track A ADAJ v5 0x023E静的解析完了（BSS 0x021C7240間接候補発見）" },
+    { time: "20:44", text: "Claude凍結版NDS2 v1(40B+独立CRC)＆Slot-2ゲート関数受領" },
+    { time: "20:41", text: "第3世代GBAセーブ検証器実装＆全170テスト合格" },
+    { time: "20:38", text: "MuseをT5復元実証へ切替、全AI並列稼働を継続" }
+  ]
+};
+/* ======================= ここから下は描画処理 ======================= */
+(function(){
+  const D = ROADMAP_DATA;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NUMS = ["①","②","③","④","⑤"];
+
+  $("title").textContent = D.title;
+  document.title = D.title + " — ライブロードマップ";
+  $("updated").textContent = "更新: " + D.updated;
+  $("overallPct").textContent = D.overall + "%";
+  $("overallBar").style.width = D.overall + "%";
+  $("kpis").innerHTML = D.kpis.map(k => '<span class="kpi"><span class="full">' + (k.label ? esc(k.label) + ' ' : '') + '<b>' + esc(k.value) + '</b></span><span class="short"><b>' + esc(k.short || k.value) + '</b></span></span>').join("");
+
+  $("pipeline").innerHTML = D.stages.map((s, i) =>
+    '<button class="stage c-' + s.color + '" data-kind="stage" data-i="' + i + '" style="--p:' + s.pct + '%">' +
+      '<div class="stage-top"><span class="stage-name">' + esc(s.name) + '</span><span class="stage-pct">' + s.pct + '%</span></div>' +
+      '<div class="stage-top"><span class="badge">' + esc(s.status) + '</span></div>' +
+      '<div class="bar"><i></i></div>' +
+      '<div class="stage-sum">' + esc(s.summary) + '</div>' +
+    '</button>').join("");
+
+  $("aiGrid").innerHTML = D.team.map((a, i) =>
+    '<button class="aicard c-' + a.color + '" data-kind="ai" data-i="' + i + '">' +
+      '<div class="ai-head"><span class="avatar">' + esc(a.icon) + '</span>' +
+        '<span class="ai-name"><span class="full">' + esc(a.name) + '</span><span class="short">' + esc(a.short) + '</span></span><span class="badge">' + esc(a.status) + '</span></div>' +
+      '<div class="ai-task">' + esc(a.task) + '</div>' +
+    '</button>').join("");
+
+  $("gateNote").textContent = D.gates.note;
+  $("gates").innerHTML = D.gates.items.map((g, i) =>
+    '<div class="gate c-' + g.color + '"><span class="num">' + NUMS[i] + '</span>' +
+      '<span class="gname">' + esc(g.name) + '</span><span class="badge">' + esc(g.status) + '</span></div>').join("");
+
+  $("updates").innerHTML = D.updates.slice(0, 4).map(u =>
+    '<div class="upd"><time>' + esc(u.time) + '</time><span title="' + esc(u.text) + '">' + esc(u.text) + '</span></div>').join("");
+
+  /* Tabs */
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.tab = b.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  }));
+
+  /* Theme */
+  const root = document.documentElement, tb = $("themeBtn");
+  function applyTheme(t){ root.dataset.theme = t; tb.textContent = t === "dark" ? "🌙" : "☀️"; try{ localStorage.setItem("roadmap-theme", t); }catch(e){} }
+  let saved = null; try{ saved = localStorage.getItem("roadmap-theme"); }catch(e){}
+  applyTheme(saved || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  tb.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+  /* Modal */
+  const modal = $("modal"); let lastFocus = null;
+  function openModal(kind, i){
+    const it = kind === "stage" ? D.stages[i] : D.team[i];
+    $("dlgTitle").textContent = it.name;
+    const meta = kind === "stage"
+      ? '<span class="stage-pct c-' + it.color + '" style="font-size:22px;font-weight:800;color:var(--c)">' + it.pct + '%</span><span class="bar c-' + it.color + '"><i style="width:' + it.pct + '%"></i></span><span class="badge c-' + it.color + '">' + esc(it.status) + '</span>'
+      : '<span class="badge c-' + it.color + '">' + esc(it.status) + '</span>';
+    $("dlgMeta").innerHTML = meta;
+    $("dlgBody").innerHTML =
+      '<h3>' + (kind === "stage" ? "技術サマリー" : "担当・作業内容") + '</h3><p>' + esc(it.detail) + '</p>' +
+      '<h3>成果物</h3><ul>' + it.deliverables.map(d => '<li>' + esc(d) + '</li>').join("") + '</ul>' +
+      '<h3>次のアクション</h3><div class="nextbox">' + esc(it.next) + '</div>';
+    lastFocus = document.activeElement;
+    modal.classList.add("open");
+    $("dlgClose").focus();
+  }
+  function closeModal(){ modal.classList.remove("open"); if (lastFocus) lastFocus.focus(); }
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-kind]");
+    if (card) { openModal(card.dataset.kind, +card.dataset.i); return; }
+    if (e.target === modal || e.target.closest("#dlgClose")) closeModal();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+})();
+</script>
+</body>
+</html>
