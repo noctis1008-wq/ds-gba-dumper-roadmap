@@ -271,7 +271,7 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA =         {
         "title": "DS Lite GBAダンパー化",
-        "updated": "2026-12-24 09:03 JST",
+        "updated": "2026-12-24 10:14 JST",
         "overall": 88,
         "kpis": [
             {
@@ -281,8 +281,8 @@ const ROADMAP_DATA =         {
             },
             {
                 "label": "",
-                "value": "v2.0.0 配布ZIP 完成（コア 55/55・GUI 47/47 PASS）／DP_Remote版 v1.0.0・ルーター経由 v1.0.0 保存済み",
-                "short": "v2.0.0 ZIP 完成"
+                "value": "v2.1.0 配布ZIP 完成（環境診断ウィザード・診断 49/49・GUI 47/47・コア 55/55 PASS）／v2.0.0・DP_Remote版 v1.0.0・ルーター経由 v1.0.0 保存済み",
+                "short": "v2.1.0 ZIP 完成"
             },
             {
                 "label": "",
@@ -380,10 +380,10 @@ const ROADMAP_DATA =         {
             {
                 "name": "ルートA（DP_Remote版）: Wi-Fi AP → Windows PC",
                 "pct": 98,
-                "status": "v2.0.0 完成（書き戻し・ROM 吸い出し追加・GUI 再設計・実機テストはオーナーゲート）",
+                "status": "v2.1.0 完成（環境診断ウィザード追加・.bat UTF-8／ファイアウォール対策・実機テストはオーナーゲート）",
                 "color": "emerald",
-                "summary": "v2.0.0：①セーブ吸い出し ②セーブ書き戻し（書き込み前に自動バックアップ）③ROM 吸い出し を 2カラムの Windows GUI から操作。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip 作成済み",
-                "detail": "Wi-Fi AP（パスワードなし／WEP）を用意できる前提で、ダイヤモンドの公開 ASE/ACE 環境と DP_Remote を使い、GTS 接続中に PC から Stage-1 を送り込む方式です。Stage-1（TCP 版、0x023B0000 でその場実行）は PC の TCP 47100 へ接続して Stage-2 を受け取り、0x023B0200 に配置して起動します。Stage-2（3,756B、0x023B0200 リンク）は GBA セーブ 128KB を読み取り専用で読み、UDP 47101 で PC の中継スクリプト dp_route_a_companion.py へ送ります。中継スクリプトは受け取った NDS2 パケットを PC 内部の 127.0.0.1:47002 へ渡し、無改造の nds2_receiver.py（receive --udp）が 128KB の .sav として保存します。Round 6 では Claude の提案どおり TCP 方式に切り替えて 292B 以内に収め、Muse の指摘に基づき Main Arena 境界ガード（*(u32*)0x027FFDA0 <= 0x023B0000 かつ *(u32*)0x027FFDC4 >= 0x023D4000、外れた場合はソケットを開かず r0=1 で復帰）を追加しました。ChatGPT の初心者向け手順書ドラフトは、実際のコマンド・ポート・SHA-256・起動／成功ログを埋めて完成版にしています。patch_stage1.py は devkitARM や ELF がない Windows でも IP を書き込めるよう、内容検索による代替処理を追加しました。既存のルーター経由ルートA v1.0.0（NDS2-Dumper-Win-v1.0.0.zip）とルートB 方法A v1.2.1 は変更せず保存しています。v2.0.0 では、GBA セーブの安全な書き戻し（書き込み前の自動バックアップ付き）と ROM 吸い出しを追加し、コア機能は 55/55 PASS です。Windows GUI は UI/UX の観点で左サイドバー＋右作業エリアの 2 カラム構成に再設計し、Round 9 の最終仕上げとして、優先 DNS カードの見出しを「DS Lite の Wi-Fi 設定に入力する番号」に変更、コピーボタンを「番号をコピー」（幅 190px・左右に十分な余白）に拡大し、書き戻しモードの注意書きに「電源を切らないでください・カセットを抜かないでください」と自動バックアップの案内を明記しました。GUI テストは 47/47 PASS（表示切れ 0 件）です。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip は、展開したフォルダーの一番上にある DS_GBA_Dumper_GUI.bat をダブルクリックすると起動し、同梱の v1_route_a と v2_rw_rom を自動検出します。実機での動作は未確認です。",
+                "summary": "v2.1.0：①セーブ吸い出し ②セーブ書き戻し（書き込み前に自動バックアップ）③ROM 吸い出し を 2カラムの Windows GUI から操作。実機テスト前の「環境診断（事前チェック）」を追加。配布ZIP NDS2-DP-Remote-RouteA-v2.1.0.zip 作成済み",
+                "detail": "Wi-Fi AP（パスワードなし／WEP）を用意できる前提で、ダイヤモンドの公開 ASE/ACE 環境と DP_Remote を使い、GTS 接続中に PC から Stage-1 を送り込む方式です。Stage-1（TCP 版、0x023B0000 でその場実行）は PC の TCP 47100 へ接続して Stage-2 を受け取り、0x023B0200 に配置して起動します。Stage-2（3,756B、0x023B0200 リンク）は GBA セーブ 128KB を読み取り専用で読み、UDP 47101 で PC の中継スクリプト dp_route_a_companion.py へ送ります。中継スクリプトは受け取った NDS2 パケットを PC 内部の 127.0.0.1:47002 へ渡し、無改造の nds2_receiver.py（receive --udp）が 128KB の .sav として保存します。Round 6 では Claude の提案どおり TCP 方式に切り替えて 292B 以内に収め、Muse の指摘に基づき Main Arena 境界ガード（*(u32*)0x027FFDA0 <= 0x023B0000 かつ *(u32*)0x027FFDC4 >= 0x023D4000、外れた場合はソケットを開かず r0=1 で復帰）を追加しました。ChatGPT の初心者向け手順書ドラフトは、実際のコマンド・ポート・SHA-256・起動／成功ログを埋めて完成版にしています。patch_stage1.py は devkitARM や ELF がない Windows でも IP を書き込めるよう、内容検索による代替処理を追加しました。既存のルーター経由ルートA v1.0.0（NDS2-Dumper-Win-v1.0.0.zip）とルートB 方法A v1.2.1 は変更せず保存しています。v2.0.0 では、GBA セーブの安全な書き戻し（書き込み前の自動バックアップ付き）と ROM 吸い出しを追加し、コア機能は 55/55 PASS です。Windows GUI は UI/UX の観点で左サイドバー＋右作業エリアの 2 カラム構成に再設計し、Round 9 の最終仕上げとして、優先 DNS カードの見出しを「DS Lite の Wi-Fi 設定に入力する番号」に変更、コピーボタンを「番号をコピー」（幅 190px・左右に十分な余白）に拡大し、書き戻しモードの注意書きに「電源を切らないでください・カセットを抜かないでください」と自動バックアップの案内を明記しました。GUI テストは 47/47 PASS（表示切れ 0 件）です。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip は、展開したフォルダーの一番上にある DS_GBA_Dumper_GUI.bat をダブルクリックすると起動し、同梱の v1_route_a と v2_rw_rom を自動検出します。実機での動作は未確認です。 v2.1.0 では、3AI（Claude・ChatGPT・Muse）の提案をもとに、実機テスト前に PC 側の準備をまとめて確認する「環境診断（事前チェック）」を GUI に追加しました。おすすめ順は ① IP確認 → ② ファイアウォール許可 → ③ 端末間通信テスト → ④ フォルダ・DNS確認 です。③ は ② のあとで、できれば PC とは別の端末（スマホ）から確認します。④ では標準ライブラリだけで作った DNS 問い合わせにより、DP_Remote の DNS がこの PC の IP を正しく返すかを確認します。起動用 .bat は UTF-8（chcp 65001）対応、Windows ファイアウォールの許可ルール作成スクリプト（同じ Wi-Fi 内からの通信だけを許可）も同梱しています。モード 1 の起動時に状態表示が「ROM 保存本体：停止中」になる表示のずれも修正しました。環境診断テスト 49/49 PASS、GUI テスト 47/47 PASS、v2 コア 55/55 PASS です。配布ZIP NDS2-DP-Remote-RouteA-v2.1.0.zip（19ファイル）は SHA256SUMS 18/18 一致で、v1.0.0・v2.0.0 の ZIP は変更していません。",
                 "deliverables": [
                     "stage1_dp_remote.bin（292B・上限292B以内・Main Arena 境界ガード付き）",
                     "stage2_gba_wifi_sender.bin（3,756B・0x023B0200）",
@@ -394,9 +394,12 @@ const ROADMAP_DATA =         {
                     "Unicorn Stage-1 試験 45/45 PASS・PC 中継＋無改造受信機 14/14 PASS",
                     "v2.0.0 コア（セーブ書き戻し・ROM 吸い出し）55/55 PASS",
                     "再設計 Windows GUI（2カラム・3モード・書き戻し安全ロック）47/47 PASS・表示切れ 0 件",
-                    "配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip（SHA256SUMS 16/16 一致・展開後の自動検出 OK）"
+                    "配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip（SHA256SUMS 16/16 一致・展開後の自動検出 OK）",
+                    "v2.1.0 環境診断（事前チェック）：IP確認・ファイアウォール許可・端末間通信テスト・フォルダ／DNS確認（DNS 応答の自己確認付き）",
+                    "環境診断テスト 49/49 PASS・GUI 47/47 PASS・v2 コア 55/55 PASS",
+                    "配布ZIP NDS2-DP-Remote-RouteA-v2.1.0.zip（19ファイル・SHA256SUMS 18/18 一致・展開後の起動確認 OK）"
                 ],
-                "next": "次のオーナーゲートは、実機 DS Lite ＋ Windows PC での v2.0.0 動作テストです。SIMなしAndroid のテザリング／Wi-Fi共有で DS から PC の TCP 47100・UDP 47101 へ届くかの確認が必要です。"
+                "next": "次のオーナーゲートは、実機 DS Lite ＋ Windows PC での v2.1.0 動作テストです。まず「環境診断（事前チェック）」で、SIMなしAndroid のテザリングで DS から PC の TCP 47100・UDP 47101 へ届くか（端末間通信）を確認してください。"
             },
             {
                 "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
@@ -491,7 +494,7 @@ const ROADMAP_DATA =         {
                 },
                 {
                     "name": "ルートA DP_Remote版 v1.0.0 実機テスト",
-                    "status": "v2.0.0 ソフトウェア完成・実機 DS Lite＋Windows PC テスト待ち・オーナーゲート",
+                    "status": "v2.1.0 ソフトウェア完成（環境診断ウィザード付き）・実機 DS Lite＋Windows PC テスト待ち・オーナーゲート",
                     "color": "rose"
                 },
                 {
@@ -507,6 +510,10 @@ const ROADMAP_DATA =         {
             ]
         },
         "updates": [
+            {
+                "time": "10:14",
+                "text": "v2.1.0 完成：実機テスト前の「環境診断（事前チェック）」を GUI に追加（① IP確認 → ② ファイアウォール許可 → ③ 端末間通信テスト → ④ フォルダ・DNS確認、DNS 応答の自己確認付き）。.bat の UTF-8 対応とファイアウォール許可スクリプトを同梱し、モード 1 の状態表示のずれを修正。環境診断 49/49・GUI 47/47・v2 コア 55/55 PASS。配布ZIP NDS2-DP-Remote-RouteA-v2.1.0.zip を作成（SHA256SUMS 18/18 一致）。v1.0.0・v2.0.0 は保存。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
+            },
             {
                 "time": "09:03",
                 "text": "v2.0.0 完成：セーブ書き戻し（自動バックアップ付き）と ROM 吸い出しを追加したコアは 55/55 PASS。Windows GUI を 2 カラム構成に再設計し、Round 9 の仕上げ（「番号をコピー」ボタンの拡大、優先 DNS カード見出しの変更、書き戻し時の電源・カセット注意の明記）を反映、GUI テスト 47/47 PASS・表示切れ 0 件。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip を作成（SHA256SUMS 16/16 一致、展開後に同梱フォルダーを自動検出）。v1.0.0 各版は保存。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
