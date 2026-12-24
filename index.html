@@ -271,7 +271,7 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA =         {
         "title": "DS Lite GBAダンパー化",
-        "updated": "2026-12-24 07:46 JST",
+        "updated": "2026-12-24 09:03 JST",
         "overall": 88,
         "kpis": [
             {
@@ -281,8 +281,8 @@ const ROADMAP_DATA =         {
             },
             {
                 "label": "",
-                "value": "ルートA DP_Remote版 v1.0.0 完成（Stage-1 292B・Unicorn 45/45・中継 14/14 PASS）／ルーター経由 v1.0.0 保存済み",
-                "short": "DP_Remote版 v1.0.0"
+                "value": "v2.0.0 配布ZIP 完成（コア 55/55・GUI 47/47 PASS）／DP_Remote版 v1.0.0・ルーター経由 v1.0.0 保存済み",
+                "short": "v2.0.0 ZIP 完成"
             },
             {
                 "label": "",
@@ -380,10 +380,10 @@ const ROADMAP_DATA =         {
             {
                 "name": "ルートA（DP_Remote版）: Wi-Fi AP → Windows PC",
                 "pct": 98,
-                "status": "v1.0.0 完成（Round 6 3AI反映・実機テストはオーナーゲート）",
+                "status": "v2.0.0 完成（書き戻し・ROM 吸い出し追加・GUI 再設計・実機テストはオーナーゲート）",
                 "color": "emerald",
-                "summary": "DP_Remote（GTS）で Stage-1（TCP・292B）を実行 → Stage-2 が GBA 128KB を読み取り専用で読取り → Wi-Fi AP 経由で PC 中継 → 無改造 nds2_receiver.py が保存",
-                "detail": "Wi-Fi AP（パスワードなし／WEP）を用意できる前提で、ダイヤモンドの公開 ASE/ACE 環境と DP_Remote を使い、GTS 接続中に PC から Stage-1 を送り込む方式です。Stage-1（TCP 版、0x023B0000 でその場実行）は PC の TCP 47100 へ接続して Stage-2 を受け取り、0x023B0200 に配置して起動します。Stage-2（3,756B、0x023B0200 リンク）は GBA セーブ 128KB を読み取り専用で読み、UDP 47101 で PC の中継スクリプト dp_route_a_companion.py へ送ります。中継スクリプトは受け取った NDS2 パケットを PC 内部の 127.0.0.1:47002 へ渡し、無改造の nds2_receiver.py（receive --udp）が 128KB の .sav として保存します。Round 6 では Claude の提案どおり TCP 方式に切り替えて 292B 以内に収め、Muse の指摘に基づき Main Arena 境界ガード（*(u32*)0x027FFDA0 <= 0x023B0000 かつ *(u32*)0x027FFDC4 >= 0x023D4000、外れた場合はソケットを開かず r0=1 で復帰）を追加しました。ChatGPT の初心者向け手順書ドラフトは、実際のコマンド・ポート・SHA-256・起動／成功ログを埋めて完成版にしています。patch_stage1.py は devkitARM や ELF がない Windows でも IP を書き込めるよう、内容検索による代替処理を追加しました。既存のルーター経由ルートA v1.0.0（NDS2-Dumper-Win-v1.0.0.zip）とルートB 方法A v1.2.1 は変更せず保存しています。実機での動作は未確認です。",
+                "summary": "v2.0.0：①セーブ吸い出し ②セーブ書き戻し（書き込み前に自動バックアップ）③ROM 吸い出し を 2カラムの Windows GUI から操作。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip 作成済み",
+                "detail": "Wi-Fi AP（パスワードなし／WEP）を用意できる前提で、ダイヤモンドの公開 ASE/ACE 環境と DP_Remote を使い、GTS 接続中に PC から Stage-1 を送り込む方式です。Stage-1（TCP 版、0x023B0000 でその場実行）は PC の TCP 47100 へ接続して Stage-2 を受け取り、0x023B0200 に配置して起動します。Stage-2（3,756B、0x023B0200 リンク）は GBA セーブ 128KB を読み取り専用で読み、UDP 47101 で PC の中継スクリプト dp_route_a_companion.py へ送ります。中継スクリプトは受け取った NDS2 パケットを PC 内部の 127.0.0.1:47002 へ渡し、無改造の nds2_receiver.py（receive --udp）が 128KB の .sav として保存します。Round 6 では Claude の提案どおり TCP 方式に切り替えて 292B 以内に収め、Muse の指摘に基づき Main Arena 境界ガード（*(u32*)0x027FFDA0 <= 0x023B0000 かつ *(u32*)0x027FFDC4 >= 0x023D4000、外れた場合はソケットを開かず r0=1 で復帰）を追加しました。ChatGPT の初心者向け手順書ドラフトは、実際のコマンド・ポート・SHA-256・起動／成功ログを埋めて完成版にしています。patch_stage1.py は devkitARM や ELF がない Windows でも IP を書き込めるよう、内容検索による代替処理を追加しました。既存のルーター経由ルートA v1.0.0（NDS2-Dumper-Win-v1.0.0.zip）とルートB 方法A v1.2.1 は変更せず保存しています。v2.0.0 では、GBA セーブの安全な書き戻し（書き込み前の自動バックアップ付き）と ROM 吸い出しを追加し、コア機能は 55/55 PASS です。Windows GUI は UI/UX の観点で左サイドバー＋右作業エリアの 2 カラム構成に再設計し、Round 9 の最終仕上げとして、優先 DNS カードの見出しを「DS Lite の Wi-Fi 設定に入力する番号」に変更、コピーボタンを「番号をコピー」（幅 190px・左右に十分な余白）に拡大し、書き戻しモードの注意書きに「電源を切らないでください・カセットを抜かないでください」と自動バックアップの案内を明記しました。GUI テストは 47/47 PASS（表示切れ 0 件）です。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip は、展開したフォルダーの一番上にある DS_GBA_Dumper_GUI.bat をダブルクリックすると起動し、同梱の v1_route_a と v2_rw_rom を自動検出します。実機での動作は未確認です。",
                 "deliverables": [
                     "stage1_dp_remote.bin（292B・上限292B以内・Main Arena 境界ガード付き）",
                     "stage2_gba_wifi_sender.bin（3,756B・0x023B0200）",
@@ -391,9 +391,12 @@ const ROADMAP_DATA =         {
                     "patch_stage1.py（PC の IP 書き込み・Windows 対応）",
                     "README_DP_Remote_手順書.md（初心者向け日本語手順書・完成版）",
                     "配布ZIP NDS2-DP-Remote-RouteA-v1.0.0.zip（SHA256SUMS 6/6 一致）",
-                    "Unicorn Stage-1 試験 45/45 PASS・PC 中継＋無改造受信機 14/14 PASS"
+                    "Unicorn Stage-1 試験 45/45 PASS・PC 中継＋無改造受信機 14/14 PASS",
+                    "v2.0.0 コア（セーブ書き戻し・ROM 吸い出し）55/55 PASS",
+                    "再設計 Windows GUI（2カラム・3モード・書き戻し安全ロック）47/47 PASS・表示切れ 0 件",
+                    "配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip（SHA256SUMS 16/16 一致・展開後の自動検出 OK）"
                 ],
-                "next": "実機テスト（DS Lite＋ダイヤモンド＋Wi-Fi AP＋Windows PC）はオーナーゲートです。SIMなしAndroid のテザリング／Wi-Fi共有で DS から PC の TCP 47100・UDP 47101 へ届くかの確認が必要です。"
+                "next": "次のオーナーゲートは、実機 DS Lite ＋ Windows PC での v2.0.0 動作テストです。SIMなしAndroid のテザリング／Wi-Fi共有で DS から PC の TCP 47100・UDP 47101 へ届くかの確認が必要です。"
             },
             {
                 "name": "ルートB: DS Lite → CFW 3DS 直結ローカル無線",
@@ -488,7 +491,7 @@ const ROADMAP_DATA =         {
                 },
                 {
                     "name": "ルートA DP_Remote版 v1.0.0 実機テスト",
-                    "status": "ソフトウェア完成・実機テスト待ち・オーナーゲート",
+                    "status": "v2.0.0 ソフトウェア完成・実機 DS Lite＋Windows PC テスト待ち・オーナーゲート",
                     "color": "rose"
                 },
                 {
@@ -504,6 +507,10 @@ const ROADMAP_DATA =         {
             ]
         },
         "updates": [
+            {
+                "time": "09:03",
+                "text": "v2.0.0 完成：セーブ書き戻し（自動バックアップ付き）と ROM 吸い出しを追加したコアは 55/55 PASS。Windows GUI を 2 カラム構成に再設計し、Round 9 の仕上げ（「番号をコピー」ボタンの拡大、優先 DNS カード見出しの変更、書き戻し時の電源・カセット注意の明記）を反映、GUI テスト 47/47 PASS・表示切れ 0 件。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip を作成（SHA256SUMS 16/16 一致、展開後に同梱フォルダーを自動検出）。v1.0.0 各版は保存。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
+            },
             {
                 "time": "07:46",
                 "text": "ルートA DP_Remote版 v1.0.0 完成：Round 6 3AI結果を統合。Stage-1（TCP）に Main Arena 境界ガードを追加し 292B（上限292B以内）、Unicorn 45/45 PASS・PC中継＋無改造受信機 14/14 PASS。初心者向け日本語手順書を完成させ、NDS2-DP-Remote-RouteA-v1.0.0.zip を作成。ルーター経由ルートA v1.0.0・ルートB 方法A v1.2.1 は保存。実機テストはオーナーゲート"
