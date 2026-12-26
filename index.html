@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 14:15 JST",
-    "overall": 50,
+    "updated": "2026-12-26 15:05 JST",
+    "overall": 60,
     "kpis": [
         {
             "label": "",
@@ -313,18 +313,18 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "Phase 0-B 完全合格（3/3 実機 PASS：SD 書き込み＋DS Lite 電波検出＋生 116B 受信）",
-            "short": "0-B 完全合格 3/3"
+            "value": "3DS 実機合格！D3_RECEIVER_v0_3_2.nds（WAIT表示・L/R・SELECT暗転・バージョン表記）",
+            "short": "3DS v0.3.2 実機 PASS"
         },
         {
             "label": "",
-            "value": "Phase 1 進行中（3DSアプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成）",
-            "short": "v0.3 完成・29/29 合格"
+            "value": "DS Lite 送信本体 4 モジュール ARM9 警告ゼロ統合（ROM 6,659 B / BSS 4,116 B）＋ part_joiner 合格",
+            "short": "送信4モジュール統合 6.6KB"
         },
         {
             "label": "",
-            "value": "方式決定：案1 DS 112B 片方向ビーコン＋3DS ARM7 小パッチ",
-            "short": "案1 採用"
+            "value": "結合 QA IQA-01〜IQA-10 全 10/10 合格（ASan/UBSan クリーン・実 32MiB 結合一致）",
+            "short": "結合 QA 10/10 PASS"
         }
     ],
     "stages": [
@@ -346,27 +346,25 @@ const ROADMAP_DATA = {
         },
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
-            "pct": 70,
-            "status": "進行中（3DSアプリ v0.3 警告ゼロ完成・DS Lite 送信側 gba_slot2 安全補強版合格）",
+            "pct": 85,
+            "status": "進行中（3DS v0.3.2 実機合格・送信4モジュール統合・part_joiner・IQA 10/10 全合格！）",
             "color": "violet",
-            "summary": "3DS 本番受信アプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成（新規 E2E 29/29 合格、全体 93+24+29 全 PASS）。DS Lite 送信側：gba_slot2 安全補強版（読み出し専用＋IRQ 安全＋誤書込み防止ゲート）合格、128B 未満の 2 段階ローダー stage0_loader（実測 96B）",
-            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。3DS 本番受信アプリ D3_RECEIVER_v0_3.nds は、16MB GBA ROM 向けの Windowed LT 噴水符号、GBA ヘッダからの自動ファイル命名（例：BPEJ_POKEMON_EMER_256KB.gba）、省電力対応の 2 画面 UI を統合し、警告ゼロでビルドしました。新規 E2E テストは 29/29 合格で、これまでの 93 項目・24 項目と合わせて全体 93+24+29 がすべて PASS です。電波ロスや途中電源断からの再開を含めても完全復元できることを PC 上で確認しています。DS Lite 送信側では、Claude の GBA Slot-2 読み出しドライバー gba_slot2 の安全補強版を検証しました。読み出し専用で、Flash への書き込みコマンド（JEDEC ID 読み出し・バンク切替）は ROM の文字列スキャンで Flash カートリッジと確認できた場合だけ実行するゲート付きです。SRAM カートリッジに誤って呼び出しても 0 バイトしか書き込まず、Flash コマンド中は割り込みを止めて（REG_IME=0）終了後に元へ戻します。ARM9 向けサイズは .text 1,592 バイト、ホストテストは ASan/UBSan 付きで 173/173 合格です。また、起動の入口に置ける小さな領域（ドットアート 120B、カレンダーと合わせて約 168B）には、本体を別の RAM へコピーしてキャッシュを整えてから飛び移るだけの 2 段階ローダー stage0_loader を置く構成とし、ARM アセンブル結果は 96 バイト（パラメータ 12 バイト込み）で 120B 以内に収まることを実測しました。実機での送受信確認はまだです。",
+            "summary": "3DS 受信アプリ D3_RECEIVER_v0_3_2.nds が実機 3DS で完全合格（WAIT 表示・Phase 2 行・L/R チャンネル切替・SELECT 画面暗転／復帰・バナータイトルにバージョン表記）。DS Lite 送信本体 4 モジュール（dslite_dumper_main + tx_core + lt_fountain + gba_slot2）ARM9 警告ゼロ統合（ROM 6,659B / BSS 4,116B）、3DS 側 16MB×2 パート自動結合 part_joiner（ARM9 1,355B・ホスト 4/4 PASS）、結合 QA IQA-01〜IQA-10 全 10/10 PASS（実 32MiB 2パート分割＋結合 SHA-256 完全一致）。",
+            "detail": "DS Lite 側の送信本体 4 モジュール（dslite_dumper_main + lt_adapter + tx_core + lt_fountain + gba_slot2）を ARM9（-mcpu=arm946e-s -mthumb -Os -Wall -Wextra -Werror）で警告ゼロ統合し、3DS 側の 16MB×2 パート自動結合モジュール part_joiner（ARM9 1,355B・ASan/UBSan ホストテスト 4/4 PASS）および 3DS 実機合格済みの D3_RECEIVER_v0_3_2.nds（lt_bridge + rx_core）と直結した結合 QA スイート IQA-01〜IQA-10 が全 10/10 PASS しました。",
             "deliverables": [
-                "3DS 本番受信アプリ v0.3 D3_RECEIVER_v0_3.nds（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI、警告ゼロ・実機未確認）",
-                "v0.3 新規 E2E 29/29 合格（全体 93+24+29 全 PASS）",
-                "DS Lite 送信側 gba_slot2 安全補強版（読み出し専用＋IRQ 安全＋誤書込み防止ゲート、ARM9 .text 1,592B、ホストテスト 173/173 合格）",
-                "2 段階ローダー stage0_loader（コピー＋D キャッシュ書き戻し＋ライトバッファ排出＋I キャッシュ無効化＋分岐、実測 96B ＜ 120B）",
-                "送受信 E2E 779/779 全合格（tx_core × rx_core、通常／30%ロス＋破損／50%電源断再開、SHA-256 完全一致）",
-                "ROM 読み出し（読み取り専用）と 3DS SD カードへの .gba 保存"
+                "3DS 受信アプリ D3_RECEIVER_v0_3_2.nds 実機 3DS 合格（バナーバージョン表記・WAIT・L/R・SELECT 暗転）",
+                "DS Lite 送信本体 4 モジュール ARM9 警告ゼロ統合（ROM 6,659 B / .text 6,306 B + .rodata 353 B / .bss 4,116 B）",
+                "3DS 側 16MB×2 パート自動結合モジュール part_joiner（ARM9 1,355 B / ホスト 4/4 PASS）",
+                "結合 QA スイート IQA-01〜IQA-10 全 10/10 PASS（ASan/UBSan クリーン・実 32MiB SHA-256 完全一致）"
             ],
-            "next": "DS Lite 送信本体（tx_core＋lt_fountain＋gba_slot2）を stage0_loader から起動する結合ビルドを進めます。実機疎通テストはオーナーゲートです。"
+            "next": "rx_core の MANIFEST 拡張（+44 part_index / +45 part_count / +46 target_kind）対応と part_joiner の 3DS UI 統合、DS Lite 実機 WM グルー接続へ進みます。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
-            "pct": 0,
-            "status": "未着手",
+            "pct": 25,
+            "status": "進行中（32KB SRAM / 128KB Flash 無線抽出 E2E 合格・書込み 0 検証済み）",
             "color": "violet",
-            "summary": "GBA セーブデータ 128 KB を直接無線で抽出し、書き戻しは事前バックアップ＋書き戻し後の自動照合つきで実施",
+            "summary": "gba_slot2＋dslite_dumper_main＋rx_core による 32KB SRAM / 128KB Flash セーブデータの無線抽出 E2E（IQA-02／IQA-09）が合格。IRQ 保護（REG_IME 退避復元）と意図しない書込み 0 を自動検証済み。",
             "detail": "GBA カートリッジのセーブデータ（128 KB）を DS Lite から 3DS の SD カードへ抽出します。書き戻しは、書き込む前に元のセーブを必ずバックアップし、書き戻した後に自動で照合して一致を確認する手順を必須にします。",
             "deliverables": [
                 "セーブ 128 KB 抽出",
@@ -377,10 +375,10 @@ const ROADMAP_DATA = {
         },
         {
             "name": "Phase 3: 異常系テスト＆手順書",
-            "pct": 0,
-            "status": "未着手",
+            "pct": 30,
+            "status": "進行中（結合 QA IQA-01〜IQA-10 異常系・電源断再開・ロス破損検証 PASS）",
             "color": "violet",
-            "summary": "電源断・電波断・SD 空き容量不足などの異常系テストと、初心者にもわかりやすい手順書の仕上げ",
+            "summary": "結合 QA IQA-01〜IQA-10 で、空スロット・接触不良（all-00/all-FF）・30% パケットロス＋2% バイト破損＋順序入替（複数シード）・パート途中電源断からのジャーナル再開・遅延重複フレーム隔離をすべて ASan/UBSan クリーンで合格。",
             "detail": "転送中の電源切れ、電波の切断、3DS の SD カードの空き容量不足などの異常時に、データが壊れず安全に止まることを確認します。あわせて、誰でも迷わず使える日本語の手順書を仕上げます。",
             "deliverables": [
                 "異常系テスト（電源断・電波断・SD 空き不足など）",
@@ -396,8 +394,8 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_3.nds、gba_slot2 安全補強版、stage0_loader）",
-            "detail": "開発リーダーとして全体の進行を担当します。3DS 本番受信アプリ v0.3 の警告ゼロ完成（29/29 合格）と、Claude の gba_slot2 安全補強版（173/173 合格）および stage0_loader（96B）の検証を行いました。",
+            "task": "全体統合・ARM9 ビルド・結合 QA IQA-01〜IQA-10 全 10/10 合格・ロードマップ 60% 更新",
+            "detail": "3DS 実機合格の D3_RECEIVER_v0_3_2.nds に加え、Claude の DS Lite 送信本体 4 モジュール ARM9 警告ゼロ統合、ChatGPT の part_joiner 検証、Muse の結合 QA IQA-01〜IQA-10 の実コード E2E 実装・全合格を完了しました。",
             "deliverables": [
                 "release_phase1（D3_RECEIVER_v0_3.nds）",
                 "dslite_sender/gba_slot2（安全補強版）",
@@ -410,9 +408,9 @@ const ROADMAP_DATA = {
             "name": "Claude（DS Lite 送信側）",
             "short": "Claude",
             "icon": "C",
-            "status": "gba_slot2 安全補強版・stage0_loader 提出",
+            "status": "dslite_dumper_main 統合ビルド合格",
             "color": "sky",
-            "task": "DS Lite 送信側：tx_core に続き、GBA Slot-2 読み出しドライバー gba_slot2 安全補強版と 2 段階ローダー stage0_loader を作成",
+            "task": "DS Lite 送信本体 dslite_dumper_main を提出（tx_core + lt_fountain + gba_slot2 と ARM9 警告ゼロ統合、ROM 6,659 B）",
             "detail": "DS Lite 送信側を担当します。Phase 0-A として、ポケモン ダイヤモンドに含まれるローカル無線の仕組みを使って DS Lite からデータを送れるかを、設計・安全確認・エミュレータ検証で確かめます。",
             "deliverables": [
                 "0-A 送信側の設計",
@@ -425,9 +423,9 @@ const ROADMAP_DATA = {
             "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
-            "status": "v0.3 自動命名・長時間転送 UI",
+            "status": "part_joiner 合格・v0.3.2 実機 PASS",
             "color": "sky",
-            "task": "3DS 受信側：2画面UIを作成し、D3_RECEIVER_v0_2.nds に統合",
+            "task": "3DS 側 16MB×2 パート自動結合モジュール part_joiner（ARM9 1,355 B・ホスト 4/4 PASS）と 3DS UI 設計を提出",
             "detail": "3DS 受信側を担当します。SD_WRITE_TEST_v2.nds（sd:/ 自動判別）と BEACON_SCAN_TEST.nds が CFW 3DS 実機で合格しました。次は、ビーコン内の生のニンテンドー独自情報（最大 112B）を取り出して SD カードへ連続保存する受信処理です。",
             "deliverables": [
                 "SD_WRITE_TEST_v2.nds（実機 PASS）",
@@ -440,9 +438,9 @@ const ROADMAP_DATA = {
             "name": "Muse（プロトコル・QA）",
             "short": "Muse",
             "icon": "M",
-            "status": "プロトコル v0.2 整合",
+            "status": "結合 QA IQA-01〜10 全項目合格",
             "color": "sky",
-            "task": "通信ルールと品質チェック：案1（DS 112B 片方向ビーコン）向けの分割・破損チェック仕様、テストデータ、合格基準",
+            "task": "結合 QA マトリクス IQA-01〜IQA-10 を策定し、実コード結合ハーネスで ASan/UBSan クリーン 10/10 PASS を達成",
             "detail": "通信ルールと品質チェックを担当します。DS Lite と 3DS の間でやり取りするデータの分割方法、順番、破損チェック（CRC32／SHA-256）、途中再開の決まりをプロトコル v0.1 としてまとめ、テスト用データと Phase 0 の合格基準を作成します。",
             "deliverables": [
                 "プロトコル v0.1",
@@ -453,7 +451,7 @@ const ROADMAP_DATA = {
         }
     ],
     "gates": {
-        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_3.nds の実機疎通テスト",
+        "note": "Phase 0-B（3/3）および 3DS 受信アプリ D3_RECEIVER_v0_3_2.nds が実機合格！次のオーナーゲート：DS Lite 送信本体＋3DS 受信アプリの実機疎通テスト",
         "items": [
             {
                 "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
@@ -476,13 +474,30 @@ const ROADMAP_DATA = {
                 "color": "emerald"
             },
             {
-                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_3.nds と DS Lite 送信ループの実機疎通",
-                "status": "3DS v0.3 ビルド完了・PC 上 E2E 全 PASS（実機確認はオーナーゲート）",
+                "name": "3DS 受信アプリ D3_RECEIVER_v0_3_2.nds 実機動作確認",
+                "status": "実機 3DS 合格 PASS（WAIT・Phase 2 行・L/R・SELECT 暗転・バナーバージョン表記）",
+                "color": "emerald"
+            },
+            {
+                "name": "Phase 1：DS Lite 送信本体 4 モジュール＋3DS 受信アプリの実機無線疎通",
+                "status": "PC 結合 QA IQA-01〜IQA-10 全 10/10 PASS（実 32MiB 結合一致・次は DS Lite 実機疎通）",
                 "color": "amber"
             }
         ]
     },
     "updates": [
+        {
+            "time": "15:05",
+            "text": "全体進捗 60%！結合 QA テスト IQA-01〜IQA-10 全 10/10 合格（ASan/UBSan クリーン・実 32MiB 2パート分割＋part_joiner 結合 SHA-256 完全一致・書込み 0 保証）"
+        },
+        {
+            "time": "14:55",
+            "text": "DS Lite 送信本体 4 モジュール（dslite_dumper_main + lt_adapter + tx_core + lt_fountain + gba_slot2）ARM9 警告ゼロ統合完了（ROM 6,659 B / BSS 4,116 B）＆ 3DS 側 part_joiner ARM9 ビルド・ホスト 4/4 PASS"
+        },
+        {
+            "time": "14:40",
+            "text": "3DS 受信アプリ D3_RECEIVER_v0_3_2.nds 実機 3DS 合格！起動 WAIT 表示・Phase 2 行・L/R チャンネル切替・SELECT 画面暗転／復帰・バナータイトルのバージョン表記を確認"
+        },
         {
             "time": "14:15",
             "text": "全体進捗 50%。Phase 1：3DS 本番受信アプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成、新規 E2E 29/29 合格（全体 93+24+29 全 PASS）"
@@ -536,12 +551,12 @@ const ROADMAP_DATA = {
             "text": "方針決定：本命を DS Lite ↔ CFW 3DS 直接無線ルートに決定し、Phase 0 を開始"
         }
     ]
-};
+}};
 /* ======================= ここから下は描画処理 ======================= */
 (function(){
   const D = ROADMAP_DATA;
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
   const NUMS = ["①","②","③","④","⑤"];
 
   $("title").textContent = D.title;
