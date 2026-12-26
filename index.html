@@ -207,6 +207,38 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
   .ai-task{-webkit-line-clamp:2;font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- Vertical stacked card layout (restored 2026-12-26) ---------- */
+html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+.app{height:auto;min-height:100dvh;grid-template-rows:auto auto auto}
+.pipeline-wrap{min-height:0;overflow:visible}
+.pipeline,.pipeline-wrap .pipeline{display:flex;flex-direction:column;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;flex:none}
+.stage{width:100%;min-width:0;overflow:visible}
+.stage-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.stage .badge{white-space:normal;max-width:100%;overflow:visible;text-overflow:clip}
+.stage-sum{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+.bottom{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0}
+.ai-grid{display:flex;flex-direction:column;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:8px}
+.aicard{width:100%;min-width:0;overflow:visible}
+.ai-name,.ai-task,.ai-next{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.ai-task{display:block;-webkit-line-clamp:unset}
+.right{grid-template-rows:auto auto;overflow:visible}
+.panel{overflow:visible}
+.gate .gname{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.gate{flex-wrap:wrap}
+.updates{overflow:visible}
+.upd{align-items:flex-start}
+.upd span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.kpi{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:1023px){
+  .app{grid-template-rows:auto auto auto}
+  .pipeline-wrap{overflow:visible}
+  .pipeline{gap:8px}
+  .bottom{grid-template-rows:auto auto;overflow:visible}
+  .right{overflow:visible}
+  .stage{justify-content:flex-start}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{white-space:normal;text-overflow:clip}
+}
 </style>
 </head>
 <body data-tab="progress">
@@ -227,11 +259,11 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
   </header>
 
   <nav class="tabs" role="tablist" aria-label="表示切替">
-    <button role="tab" data-tab="progress" aria-selected="true">全体進捗（6項目）</button>
+    <button role="tab" data-tab="progress" aria-selected="true">全体進捗（Phase 0〜3）</button>
     <button role="tab" data-tab="ai" aria-selected="false">AI稼働・ゲート・ログ</button>
   </nav>
 
-  <section class="pipeline-wrap" aria-label="6項目進捗">
+  <section class="pipeline-wrap" aria-label="Phase 0〜3 進捗">
     <div class="sec-title"><span>プロジェクト・パイプライン</span><small>カードをクリックで詳細</small></div>
     <div class="pipeline" id="pipeline"></div>
   </section>
@@ -271,142 +303,86 @@ h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.02em}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 12:55 JST",
-    "overall": 15,
+    "updated": "2026-12-26 13:00 JST",
+    "overall": 10,
     "kpis": [
         {
             "label": "",
-            "value": "本命: 3DS 直接無線ルート（DS Lite ↔ CFW 3DS）Phase 0 開始",
-            "short": "3DS直接無線 Phase 0"
+            "value": "本命: DS Lite ↔ CFW 3DS 直接無線ルート",
+            "short": "3DS 直接無線ルート"
         },
         {
             "label": "",
-            "value": "Wi-Fi ルートA v2.3.0 は完成・保存（参照用）。OPPO テザリングの戻り UDP 欠落（エラー 52100）で停止",
-            "short": "ルートA v2.3.0 保存"
+            "value": "Phase 0 動作確認 開始",
+            "short": "Phase 0 開始"
         },
         {
             "label": "",
-            "value": "3AI 工程合意＆分担確定（Claude=DS送信 0-A／ChatGPT=3DS受信 0-B／Muse=プロトコルv0.1＆QA）",
+            "value": "3AI 分担確定（Claude／ChatGPT／Muse）",
             "short": "3AI 分担確定"
         },
         {
             "label": "",
-            "value": "原本・Dropbox 読取専用保護（保護ベースライン 331/331 OK）",
-            "short": "原本 読取専用"
+            "value": ".nds ビルド環境 準備完了（BlocksDS v2.1.0）",
+            "short": "ビルド環境 OK"
         }
     ],
     "stages": [
         {
-            "name": "Track A: 配達員ACE",
-            "pct": 70,
-            "status": "静的解析完了・発火値は保留",
-            "color": "amber",
-            "summary": "ADAJ v5静的解析完了・既存ASE経路前提で先行",
-            "detail": "コトブキバグ代替の Track A（ふしぎなおくりもの配達員 0x023E 経路）は、日本語版ダイヤモンド（ADAJ v5）での読取専用の静的解析を完了しました。ScrCmd_023E（0x02045EA4）とハンドラテーブル（0x020F6208）が静的ARM9に固定配置されていることを確認しています。一方、実際に発火させる具体的な値の算出は安全上の制約により保留です。そのため、入口は既存のコトブキバグ（ASE）経路を前提とし、どちらでも必要となる共通基盤（DS ARM9ダンパー本体・安全監査・PC受信機）を先行して完成させています。",
-            "deliverables": [
-                "ScrCmd_023E = 0x02045EA4（静的ARM9・固定配置）",
-                "ハンドラテーブル = 0x020F6208（11×4）",
-                "ADAJ v5 静的解析完了",
-                "発火値の算出は保留"
-            ],
-            "next": "方法A の入口として、ADAJ v5 からのジャンプ起動を前提に保持。入口セーブの準備待ち。"
-        },
-        {
-            "name": "Stage 1: PC基盤・検証",
-            "pct": 100,
-            "status": "完了・保存済み",
-            "color": "emerald",
-            "summary": "Windows配布ZIP v1.0.0（18ファイル・安全中断カード同梱）・SHA 17/17一致",
-            "detail": "Windowsオフライン配布ZIP「NDS2-Dumper-Win-v1.0.0.zip」を更新しました（18ファイル・82.4KB）。GUI一式に加え、MANIFEST_GUIDE.txt（同梱ファイル案内）と POST_TEST_REPORT_AND_TRIAGE.txt（実機テスト後の報告書＆問診シート）、README_はじめに.txt・SETUP_QUICK_GUIDE.txt・GO_NOGO_CHECKLIST.txt・TEST_DAY_RUNBOOK_15MIN.txt・SHA256SUMS.txt に加え、AP_SETUP_AND_PREFLIGHT_GUIDE.txt（一時AP構築＆Windows Npcap事前疎通ガイド）、および ChatGPT 作成の QUICK_TROUBLESHOOT_AND_SAFE_ABORT_CARD.txt（実機テスト用 1枚クイックトラブルシュート＆安全中断カード）を同梱し、SHA256SUMS.txt は 17/17 一致です。MANIFEST_GUIDE.txt の同梱数表記も 18個／照合対象 17ファイル に更新済みです。受信・GUI側は 202/202 PASS、T4基盤を含むPC側全体では 254/254 PASS です。",
-            "deliverables": [
-                "Windowsオフライン配布ZIP NDS2-Dumper-Win-v1.0.0.zip（18ファイル・82.4KB）",
-                "SHA256SUMS.txt 17/17一致",
-                "QUICK_TROUBLESHOOT_AND_SAFE_ABORT_CARD.txt（1枚クイックトラブルシュート＆安全中断カード）・AP_SETUP_AND_PREFLIGHT_GUIDE.txt・MANIFEST_GUIDE.txt 同梱",
-                "テスト記録出力・初回セットアップ早見表・Go/No-Goシート・15分進行台本",
-                "受信・GUI 202/202 PASS（T4含めPC側 254/254 PASS）"
-            ],
-            "next": "ソフトウェア側は完成。Stage 4-A（オーナーゲート）で AP_SETUP_AND_PREFLIGHT_GUIDE.txt に沿って事前疎通を確認します。"
-        },
-        {
-            "name": "Stage 2: 無線DCF・T5",
-            "pct": 100,
-            "status": "受信CB引数・EndDCF安全性 確定",
-            "color": "emerald",
-            "summary": "受信CB 4引数ABI確定・EndDCF安全終了を証明",
-            "detail": "ADAJ v5 の ARMモード実DCFシンボル7件（StartDCF=0x020DC040、SetDCFData=0x020DBF64、EndDCF=0x020DBEDC、受信CB登録 0x020A9F30、CBスロット 0x021CC0F8 ほか）を確定しました。SetDCFData・EndDCF・受信CB登録の引数／戻り値（AAPCS）と、異常終了時でも Heap-3 が完全一致し CPSR/IME/IE が変化しないことの証跡も完了しています。さらに、受信ディスパッチャ 0x020AA0A8 が blx で受信コールバックを void (*recv_cb)(const u8 *src_mac, const u8 *dst_mac, const u8 *data, u16 data_len) の4引数で呼ぶこと、および EndDCF がCBスロット 0x021CC0F8 を参照しないこと（旧CB復元→EndDCF の順で安全）を逆アセンブルで確定しました。",
-            "deliverables": [
-                "ADAJ v5 ARMモード実DCFシンボル7件",
-                "SetDCFData / EndDCF / 受信CB登録の ABI",
-                "異常終了時 Heap-3 完全一致・IRQ関連レジスタ不変の証跡",
-                "128KB モック往復 SHA-256 一致",
-                "受信CB 4引数ABI（0x020AA0A8）確定",
-                "EndDCF はCBスロット非参照（安全な終了順序）"
-            ],
-            "next": "Muse の確認により、SetDCFData はブロードキャストMAC FF:FF:FF:FF:FF:FF を受理し、内部で ARM9 D-Cache をフラッシュすることを確定。既定送信先をブロードキャストに変更し、保険として自前の D-Cache クリーン＋ライトバッファ排出も維持しています。"
-        },
-        {
-            "name": "Stage 3: 転送仕様",
-            "pct": 100,
-            "status": "結合テスト合格",
-            "color": "emerald",
-            "summary": "C送信機↔Python受信機 128KB往復テスト合格",
-            "detail": "凍結済みの NDS2 v1（40バイトヘッダ＋独立CRC-32）に基づき、C言語版送信機 nds2_sender.c と Python 受信機 nds2_receiver.py の 128KB 実バイナリ往復結合テストに合格しました。あわせて、CRCエラー応答時に再送せず中断していた送信側と、1024B途中失敗後の 512B フォールバック HELLO を拒否していた受信側の2件の不具合を修正済みです。クリーン往復・パケット欠損/破損時の再送・1024B→512B自動切替のすべてで SHA-256 が一致しました。",
-            "deliverables": [
-                "NDS2 v1 仕様書（凍結版）",
-                "128KB 実バイナリ往復結合テスト合格（SHA-256一致）",
-                "CRCエラー時の再送修正（送信側）",
-                "512Bフォールバック再開の修正（受信側）"
-            ],
-            "next": "本番ブリッジ結合済み。Stage 4-A ダミーGBA実機試験で、無線経路を通した NDS2 v1 往復を確認します。"
-        },
-        {
-            "name": "ルートA（保存）: ルーター経由DCF 実機準備",
-            "pct": 98,
-            "status": "v1.0.0 完成・保存済み（選択肢として保持）",
-            "color": "emerald",
-            "summary": "ルーター経由DCF v1.0.0（335/335 PASS・NDS2-Dumper-Win-v1.0.0.zip）を変更せず保存",
-            "detail": "ルーター経由のDCF方式（DS ARM9 stage.elf、PC受信機、Windows配布ZIP NDS2-Dumper-Win-v1.0.0.zip）は、335/335 PASS の v1.0.0 完成状態のまま一切変更せず保存しています。ルーターまたは一時的な WEP/Open AP を用意できる場合の選択肢として、引き続き利用できます。現在の開発は、ルーターもPCも不要なルートB（DS Lite → CFW 3DS 直接ローカル無線）へ移行しました。",
-            "deliverables": [
-                "スタブなし DS ARM9 stage.elf（CP15 D-Cache＋VBlankタイムアウト＋EXMEMCNT＋ブロードキャストMAC）",
-                "R1〜R5 完全安全監査：違反0件",
-                "最大スタック使用量 104B（上限256B以内）",
-                "EXMEMCNT 低位バイト 0x000F（最遅18サイクル・ARM9所有）＋終了時復元",
-                "SetDCFData 戻り値8 の VBlankバックオフ（最大16回）",
-                "ds_arm9_stage 81/81 PASS",
-                "全体 335/335 PASS"
-            ],
-            "next": "保存状態を維持します。ルートB が成立しない場合の代替手段として保持します。"
-        },
-        {
-            "name": "ルートA（DP_Remote版）: Wi-Fi AP → Windows PC",
-            "pct": 100,
-            "status": "v2.3.0 完成・保存済み（参照用・変更しない）／OPPO テザリングで 52100 のため停止",
-            "color": "amber",
-            "summary": "v2.3.0 はソフトウェア完成状態のまま参照用に保存。OPPO スマホのオフラインテザリングが DS Lite の省電力中に PC→DS の戻り UDP を落とし、エラー 52100（nslookup・ARP で PC 側正常を確認）",
-            "detail": "Wi-Fi AP 経由の DP_Remote 版ルートA は v2.3.0 まで完成していますが、実機テストでは OPPO スマホのパスワードなしテザリング環境で DS Lite の接続テストがエラー 52100 になりました。PC から nslookup conntest.nintendowifi.net 192.168.43.239 を実行すると PC の IP が正しく返り、arp -a では DS Lite（192.168.43.150・00-1b-7a-6b-e3-d9）も見えていたため、PC 側の DNS・HTTP・ファイアウォールは正常です。原因は、DS Lite が送信直後に入る省電力スリープの間に、OPPO のテザリングが PC から DS へ戻る UDP を落としてしまうことと判断しました。IP 自動取得＋DNS 両方 192.168.43.239、応答形式 0x8180＋非圧縮＋時間差複数回返信、手動 IP 192.168.43.150 のいずれでも 52100 のままでした。このため v2.3.0（および v2.2.0・v2.1.0・v2.0.0・v1.0.0）は完成・保存済みの参照版として一切変更せず保持し、2026-12-26 の方針決定により本命は 3DS 直接無線ルートへ移しました。",
-            "deliverables": [
-                "NDS2-DP-Remote-RouteA-v2.3.0.zip（完成・保存済み・参照用）",
-                "v2.2.0 ハイブリッド／v2.1.0／v2.0.0／v1.0.0 も変更せず保存",
-                "nslookup 192.168.43.239 → PC 側 DNS 正常を確認",
-                "arp -a → DS Lite 192.168.43.150（00-1b-7a-6b-e3-d9）を確認",
-                "保護ベースライン 331/331 OK"
-            ],
-            "next": "参照用として保存状態を維持します。OPPO テザリング環境では再開しません。"
-        },
-        {
-            "name": "3DS 直接無線ルート（DS Lite ↔ CFW 3DS）",
-            "pct": 10,
-            "status": "本命ルート・Phase 0 開始（3AI 工程合意＆分担確定）",
+            "name": "Phase 0: 動作確認ゲート",
+            "pct": 20,
+            "status": "進行中（3AI 工程合意＆分担確定・ビルド環境準備完了）",
             "color": "sky",
-            "summary": "Wi-Fi AP なしで DS Lite と CFW 3DS をローカル無線で直接つなぎ、GBA ROM 16 MB（本命）とセーブ 128 KB を 3DS の SD に保存。Phase 0 の動作確認から開始",
-            "detail": "2026-12-26、ネルさんの決定により、DS Lite ↔ CFW 3DS の直接ローカル無線ルートを本命として開発を開始しました。Wi-Fi アクセスポイント・ルーター・スマホのテザリングに依存しない方式です。3AI（Claude・ChatGPT・Muse）で全体工程を相談し、Phase 0〜3 と担当分担を確定しました。Phase 0 は動作確認ゲートで、0-A は DS Lite 側でポケモン ダイヤモンドに含まれるローカル無線の仕組みからデータを送れるかの検証、0-B は 3DS の DS モードで SD カードへ安全にファイルを書き込めるかのテスト（SD_WRITE_TEST.nds）と、DS Lite のローカル電波を受信できるかのテスト（NIFI_SCAN_TEST.nds）です。Phase 1 は GBA ROM 16 MB の抽出（途中再開と CRC32／SHA-256 による破損チェック付き）、Phase 2 は GBA セーブ 128 KB の抽出・書き戻し（書き戻しは事前バックアップと書き戻し後の自動照合を必須）、Phase 3 は異常系テスト（電源断・電波断・SD 空き不足など）と手順書です。担当は Claude が DS Lite 送信側（0-A）、ChatGPT が 3DS 受信側（0-B）、Muse が通信プロトコル v0.1 と品質チェック、リーダーが全体進行・ビルド環境・統合です。作業フォルダ /workspace/ds_3ds_direct_wireless/ を新規作成し、BlocksDS v2.1.0 で最小 .nds と DSWiFi ローカル通信サンプルの .nds ビルドに成功しました。以前のルートB 方法A v1.2.1 などの成果物は参照用に保存しています。実機での動作は未検証です。",
+            "summary": "0-A DS Lite 送信側の検証（Claude）／0-B 3DS 受信側 SD_WRITE_TEST.nds・NIFI_SCAN_TEST.nds（ChatGPT）／プロトコル v0.1・合格基準（Muse）",
+            "detail": "DS Lite（ポケモン ダイヤモンド上の送信側）と CFW 3DS（DS モードで動く受信側 .nds）を、Wi-Fi アクセスポイント・ルーター・スマホのテザリングを使わず、ニンテンドーDS のローカル無線で直接つなげるかを確かめる最初のゲートです。0-A は、DS Lite 側でダイヤモンドに含まれるローカル無線の仕組みからデータを送れるかの検証です。0-B は、3DS の DS モードで SD カードへ安全にファイルを書き込めるかのテスト（SD_WRITE_TEST.nds）と、DS Lite のローカル電波を受信できるかのテスト（NIFI_SCAN_TEST.nds）です。作業フォルダ /workspace/ds_3ds_direct_wireless/ を作成し、BlocksDS v2.1.0 で最小 .nds と DSWiFi ローカル通信サンプルの .nds のビルドに成功しました。実機での確認はオーナーゲートです。",
             "deliverables": [
                 "3AI による全体工程（Phase 0〜3）合意と担当分担の確定",
                 "作業フォルダ /workspace/ds_3ds_direct_wireless/（docs・ds_sender・3ds_receiver/sd_write_test・3ds_receiver/nifi_scan_test・protocol_qa）",
-                "BlocksDS v2.1.0 ビルド確認：template_arm9.nds・dswifi_local_multiplayer.nds ビルド成功",
-                "以前のルートB 方法A v1.2.1 ほか各 ZIP は参照用に保存"
+                "BlocksDS v2.1.0 ビルド確認：template_arm9.nds・dswifi_local_multiplayer.nds ビルド成功"
             ],
-            "next": "Phase 0：Claude が 0-A（DS Lite 送信側）、ChatGPT が 0-B（SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds）、Muse がプロトコル v0.1 と合格基準を作成。実機確認はオーナーゲート。"
+            "next": "Claude が 0-A、ChatGPT が 0-B（SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds）、Muse がプロトコル v0.1 と Phase 0 の合格基準を作成します。その後、実機で確認します（オーナーゲート）。"
+        },
+        {
+            "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
+            "pct": 0,
+            "status": "未着手（Phase 0 通過後）",
+            "color": "violet",
+            "summary": "DS Lite から GBA カートリッジの ROM（最大 16 MB）を読み出し、直接無線で 3DS の SD カードへ保存",
+            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。途中で止まっても続きから再開できる仕組みと、CRC32／SHA-256 による破損チェックを組み込みます。",
+            "deliverables": [
+                "ROM 読み出し（読み取り専用）と分割送信",
+                "途中再開（レジューム）機能",
+                "CRC32／SHA-256 による破損チェック",
+                "3DS SD カードへの .gba 保存"
+            ],
+            "next": "Phase 0 の結果を受けて設計・実装に入ります。"
+        },
+        {
+            "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
+            "pct": 0,
+            "status": "未着手",
+            "color": "violet",
+            "summary": "GBA セーブデータ 128 KB を直接無線で抽出し、書き戻しは事前バックアップ＋書き戻し後の自動照合つきで実施",
+            "detail": "GBA カートリッジのセーブデータ（128 KB）を DS Lite から 3DS の SD カードへ抽出します。書き戻しは、書き込む前に元のセーブを必ずバックアップし、書き戻した後に自動で照合して一致を確認する手順を必須にします。",
+            "deliverables": [
+                "セーブ 128 KB 抽出",
+                "書き戻し前の自動バックアップ",
+                "書き戻し後の自動照合"
+            ],
+            "next": "Phase 1 の通信の仕組みを流用して実装します。"
+        },
+        {
+            "name": "Phase 3: 異常系テスト＆手順書",
+            "pct": 0,
+            "status": "未着手",
+            "color": "violet",
+            "summary": "電源断・電波断・SD 空き容量不足などの異常系テストと、初心者にもわかりやすい手順書の仕上げ",
+            "detail": "転送中の電源切れ、電波の切断、3DS の SD カードの空き容量不足などの異常時に、データが壊れず安全に止まることを確認します。あわせて、誰でも迷わず使える日本語の手順書を仕上げます。",
+            "deliverables": [
+                "異常系テスト（電源断・電波断・SD 空き不足など）",
+                "初心者向け日本語手順書"
+            ],
+            "next": "Phase 1・2 の完了後に実施します。"
         }
     ],
     "team": [
@@ -416,148 +392,102 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "3DS 直接無線ルート Phase 0：作業フォルダ作成・BlocksDS ビルド環境確認・3AI 分担の進行管理",
-            "detail": "プロジェクト全体の進行管理と各AIへの作業分担を担当。Round 6 の3AI結果を統合し、Stage-1 に Main Arena 境界ガードを追加（292B）、初心者向け日本語手順書を実コマンド・実ログで完成させ、配布ZIP NDS2-DP-Remote-RouteA-v1.0.0.zip を作成しました。ルーター経由ルートA v1.0.0 とルートB 方法A v1.2.1 は変更せず保存しています。",
+            "task": "全体進行・ビルド環境・成果物の統合・ロードマップ更新",
+            "detail": "開発リーダーとして全体の進行を担当します。Phase 0 では作業フォルダ /workspace/ds_3ds_direct_wireless/ を作成し、BlocksDS v2.1.0 で .nds をビルドできることを確認しました。3AI の成果物を回収して統合します。",
             "deliverables": [
-                "stage1_dp_remote.bin（292B・アリーナガード付き）",
-                "NDS2-DP-Remote-RouteA-v1.0.0.zip（SHA256SUMS 6/6一致）",
-                "Unicorn 45/45 PASS・中継 14/14 PASS"
+                "作業フォルダ /workspace/ds_3ds_direct_wireless/",
+                "docs/TOOLCHAIN.md（ビルド環境メモ）",
+                "ロードマップ更新"
             ],
             "next": "3AI の Phase 0 成果物を回収・統合し、実機確認（オーナーゲート）の準備をします。"
         },
         {
-            "name": "Claude（設計監査・仕様凍結）",
+            "name": "Claude（DS Lite 送信側）",
             "short": "Claude",
             "icon": "C",
             "status": "Phase 0 担当",
-            "color": "emerald",
+            "color": "sky",
             "task": "DS Lite 送信側（0-A）：ダイヤモンド内蔵ローカル無線の呼び出し設計・安全確認・エミュレータ検証",
-            "detail": "設計監査を担当。UDPカルーセル版 Stage-1 が 428B で上限を超えたため、TCP版への切り替えを提案しました。Round 6 では、レジスタ制約（呼び出しをまたいで保持できるのは r4）、Stage-2 起動前に TCP ソケットを閉じてソケット枠の競合を避けること、失敗経路でのソケット解放、リテラルプールの配置などを監査しました。TCP版 Stage-1 は 292B 以内に収まっています。",
+            "detail": "DS Lite 送信側を担当します。Phase 0-A として、ポケモン ダイヤモンドに含まれるローカル無線の仕組みを使って DS Lite からデータを送れるかを、設計・安全確認・エミュレータ検証で確かめます。",
             "deliverables": [
-                "Round 4 レビュー（ARM7専用キーレジスタ指摘）",
-                "KEYINPUT 0x04000130 統一・[START] 変更の提案",
-                "専用4KBスタック・.bin 監査の提案"
+                "0-A 送信側の設計",
+                "安全確認",
+                "エミュレータ検証結果"
             ],
             "next": "0-A の設計と検証結果を提出します。"
         },
         {
-            "name": "Muse（melonDS無線検証）",
-            "short": "Muse",
-            "icon": "M",
-            "status": "Phase 0 担当",
-            "color": "emerald",
-            "task": "通信プロトコル v0.1 と品質チェック：データ分割・破損チェック仕様、テスト用データ、合格基準の作成",
-            "detail": "静的解析を担当。ADAJ v5 の SOC_Socket / SOC_Connect / SOC_Recv / SOC_Close のアドレスと SOCSockAddrIn の形式を確認しました。あわせて、Stage-1 実行前に Main Arena の下端・上端が 0x023B0000〜0x023D3FFF を含むかを検査する境界ガードを推奨しました。このガードは v1.0.0 の Stage-1 に反映済みです。",
-            "deliverables": [
-                "ROUND4_RAM_KEY_EXIT_2026-12-24.md（RAM安全性・キー・終了挙動）",
-                "安全領域 0x023B0000〜0x023D3FFF の提示",
-                "アリーナ境界ガード・復帰前キー解放待ちの推奨",
-                "ADAJ v5 実DCF/WMシンボル・ABI の確定"
-            ],
-            "next": "プロトコル v0.1 と Phase 0 の合格基準を提出します。"
-        },
-        {
-            "name": "ChatGPT（UX・運用設計）",
+            "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
             "status": "Phase 0 担当",
-            "color": "emerald",
+            "color": "sky",
             "task": "3DS 受信側（0-B）：SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds の作成と SD 保存処理",
-            "detail": "UXと運用設計を担当。Wi-Fi AP 経由・DP_Remote・PC 受信ルートの初心者向けセットアップ＆実機テスト手順書ドラフトを作成しました（Android テザリング、Windows 11 の注意点、DNS 設定、3つのウィンドウの起動順、安全な中止手順）。ドラフトの未確定箇所は、実際のコマンド・ポート・SHA-256・ログで埋めて完成版 README_DP_Remote_手順書.md とし、配布ZIPに同梱しました。",
+            "detail": "3DS 受信側を担当します。Phase 0-B として、3DS の DS モードで SD カードへ安全にファイルを書き込むテストアプリ SD_WRITE_TEST.nds と、DS Lite のローカル電波を受信するテストアプリ NIFI_SCAN_TEST.nds を作成します。",
             "deliverables": [
-                "METHOD_A_PAYLOAD_INTERFACE.txt（提出・同梱済み）",
-                "METHOD_A_3DS_PAIRING_QUICK_GUIDE.txt（提出・同梱済み）",
-                "Go/No-Go 最終確認シート",
-                "TEST_DAY_RUNBOOK_15MIN（15分進行台本）"
+                "SD_WRITE_TEST.nds",
+                "NIFI_SCAN_TEST.nds",
+                "SD 保存処理"
             ],
             "next": "0-B のテストアプリを提出します。"
+        },
+        {
+            "name": "Muse（プロトコル・QA）",
+            "short": "Muse",
+            "icon": "M",
+            "status": "Phase 0 担当",
+            "color": "sky",
+            "task": "通信プロトコル v0.1 と品質チェック：データ分割・破損チェック仕様、テスト用データ、合格基準の作成",
+            "detail": "通信ルールと品質チェックを担当します。DS Lite と 3DS の間でやり取りするデータの分割方法、順番、破損チェック（CRC32／SHA-256）、途中再開の決まりをプロトコル v0.1 としてまとめ、テスト用データと Phase 0 の合格基準を作成します。",
+            "deliverables": [
+                "プロトコル v0.1",
+                "テスト用データ",
+                "Phase 0 合格基準"
+            ],
+            "next": "プロトコル v0.1 と Phase 0 の合格基準を提出します。"
         }
     ],
     "gates": {
-        "note": "3DS 直接無線ルートの実機確認（Phase 0-A／0-B）はオーナーゲート",
+        "note": "実機確認（Phase 0-A／0-B）はオーナーゲート",
         "items": [
             {
-                "name": "Wi-Fi ルートA DP_Remote版 v2.3.0",
-                "status": "完成・保存済み（参照用）／OPPO テザリングの戻り UDP 欠落で 52100・停止",
-                "color": "amber"
-            },
-            {
-                "name": "3DS 直接無線 Phase 0-A（DS Lite 送信側）",
-                "status": "Claude 担当・開始",
+                "name": "Phase 0-A：DS Lite 送信側の送信確認",
+                "status": "Claude 担当・設計／検証中",
                 "color": "sky"
             },
             {
-                "name": "3DS 直接無線 Phase 0-B（3DS 受信側 SD_WRITE_TEST／NIFI_SCAN_TEST）",
-                "status": "ChatGPT 担当・開始",
+                "name": "Phase 0-B：3DS SD 書き込み（SD_WRITE_TEST.nds）",
+                "status": "ChatGPT 担当・作成中",
                 "color": "sky"
             },
             {
-                "name": "3DS 直接無線 プロトコル v0.1・QA",
-                "status": "Muse 担当・開始",
+                "name": "Phase 0-B：DS Lite 電波の受信（NIFI_SCAN_TEST.nds）",
+                "status": "ChatGPT 担当・作成中",
                 "color": "sky"
+            },
+            {
+                "name": "Phase 0 実機確認（DS Lite ＋ CFW 3DS）",
+                "status": "テストアプリ完成後・オーナーゲート",
+                "color": "rose"
             }
         ]
     },
     "updates": [
         {
+            "time": "13:00",
+            "text": "ロードマップを DS Lite ↔ CFW 3DS 直接無線ルート（Phase 0〜3）中心に整理し、カードを縦に並ぶスタイルへ戻しました"
+        },
+        {
             "time": "12:55",
-            "text": "2026-12-26 方針決定：本命を 3DS 直接無線ルート（DS Lite ↔ CFW 3DS）へ。Wi-Fi ルートA DP_Remote版 v2.3.0 は完成・保存済み（参照用）だが、OPPO オフラインテザリングが DS 省電力中の戻り UDP を落としエラー 52100（nslookup・ARP で PC 側正常を確認）。3AI で Phase 0〜3 の工程と分担を確定（Claude=DS送信側 0-A、ChatGPT=3DS受信側 0-B SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds、Muse=プロトコル v0.1＆QA）。Phase 0 開始、作業フォルダ作成、BlocksDS v2.1.0 で .nds ビルド確認済み、保護ベースライン 331/331 OK"
+            "text": "Phase 0 準備：作業フォルダ /workspace/ds_3ds_direct_wireless/ を作成、BlocksDS v2.1.0 で .nds ビルド確認（template_arm9.nds・dswifi_local_multiplayer.nds 成功）"
         },
         {
-            "time": "16:05",
-            "text": "v2.2.0 ハイブリッド完成：100% PIC 456 B 最小 Stage-1（DPS3 16Bヘッダ＋IEEE 802.3 CRC32＋0x23E00 上限厳格化、3拠点バイト完全一致、≤512 B 原位置実行も可）とデュアルプロトコル PC 送信機（DPS3/DPS2）、GUI 受信方式トグル＆環境診断 2 項目追加を実装。Unicorn 44/44・ループバック 9/9・v2.2 GUI/診断 14/14・v2.1 回帰 96/96・保護ベースライン 331/331 PASS。配布ZIP NDS2-DP-Remote-RouteA-v2.2.0.zip 完成（SHA256SUMS 24/24 一致）。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
+            "time": "12:50",
+            "text": "3AI で全体工程（Phase 0〜3）と分担を確定：Claude＝DS Lite 送信側 0-A、ChatGPT＝3DS 受信側 0-B（SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds）、Muse＝プロトコル v0.1＆QA"
         },
         {
-            "time": "10:14",
-            "text": "v2.1.0 完成：実機テスト前の「環境診断（事前チェック）」を GUI に追加（① IP確認 → ② ファイアウォール許可 → ③ 端末間通信テスト → ④ フォルダ・DNS確認、DNS 応答の自己確認付き）。.bat の UTF-8 対応とファイアウォール許可スクリプトを同梱し、モード 1 の状態表示のずれを修正。環境診断 49/49・GUI 47/47・v2 コア 55/55 PASS。配布ZIP NDS2-DP-Remote-RouteA-v2.1.0.zip を作成（SHA256SUMS 18/18 一致）。v1.0.0・v2.0.0 は保存。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
-        },
-        {
-            "time": "09:03",
-            "text": "v2.0.0 完成：セーブ書き戻し（自動バックアップ付き）と ROM 吸い出しを追加したコアは 55/55 PASS。Windows GUI を 2 カラム構成に再設計し、Round 9 の仕上げ（「番号をコピー」ボタンの拡大、優先 DNS カード見出しの変更、書き戻し時の電源・カセット注意の明記）を反映、GUI テスト 47/47 PASS・表示切れ 0 件。配布ZIP NDS2-DP-Remote-RouteA-v2.0.0.zip を作成（SHA256SUMS 16/16 一致、展開後に同梱フォルダーを自動検出）。v1.0.0 各版は保存。次は実機 DS Lite＋Windows PC テスト（オーナーゲート）"
-        },
-        {
-            "time": "07:46",
-            "text": "ルートA DP_Remote版 v1.0.0 完成：Round 6 3AI結果を統合。Stage-1（TCP）に Main Arena 境界ガードを追加し 292B（上限292B以内）、Unicorn 45/45 PASS・PC中継＋無改造受信機 14/14 PASS。初心者向け日本語手順書を完成させ、NDS2-DP-Remote-RouteA-v1.0.0.zip を作成。ルーター経由ルートA v1.0.0・ルートB 方法A v1.2.1 は保存。実機テストはオーナーゲート"
-        },
-        {
-            "time": "06:50",
-            "text": "方法A v1.2.1 完成：3AI Round 4 全完了。Muse指摘を反映し配置を 0x02300000（ヒープ3内）→ 0x023B0000（メインアリーナ安全領域）へ移設、アリーナ境界ガード（-6 復帰）と復帰前キー解放待ちを追加。.bin R1〜R5監査 44/44 PASS・全415/415 PASS・NDS2-3DS-Direct-MethodA-v1.2.1.zip。実機Stage 4-0は入口セーブ準備待ち"
-        },
-        {
-            "time": "06:41",
-            "text": "方法A（マジコン不使用）確定：ADAJ v5 内ジャンプ起動 ds_wm_sender.bin（0引数・専用4KBスタック）＋3DS受信機の v1.2.0 ZIP 完成。Claude指摘反映（KEYINPUT 0x04000130 のみ・[START]統一）、.bin R1〜R5監査 33/33 PASS・全389/389 PASS。Muse RAM衝突検証は再接続待ち、実機Stage 4-0は入口セーブ準備待ち"
-        },
-        {
-            "time": "00:55",
-            "text": "ルートB v1.1.0完成：DS Lite単体送信アプリ gba_save_sender_dslite.nds 追加（Wifi_RawTxFrame LOC3・202/202 PASS・R1〜R5違反0・NDS2-3DS-Direct-v1.1.0.zip）"
-        },
-        {
-            "time": "23:52",
-            "text": "ルートB（DS Lite → CFW 3DS 直結ローカル無線）へ方針転換。ルーター経由DCF v1.0.0（335/335 PASS）は保存。ADAJ v5 WM ローカル無線シンボルを静的解析で特定"
-        },
-        {
-            "time": "23:17",
-            "text": "実機前安全対策反映（EXMEMCNT 0x000F＋復元・SetDCFData busy VBlankバックオフ・配布ZIP 18ファイル）335/335・98%"
-        },
-        {
-            "time": "22:38",
-            "text": "実機前ソフト仕上げ完了（ブロードキャストMAC・配布ZIP 17ファイル）329/329・98%"
-        },
-        {
-            "time": "22:24",
-            "text": "スタブなし本番 stage.elf・配布ZIP最終版 317/317"
-        },
-        {
-            "time": "22:05",
-            "text": "R1〜R5監査PASS・配布ZIP完成 304/304"
-        },
-        {
-            "time": "21:55",
-            "text": "128KB往復結合テスト合格・不具合2件修正"
-        },
-        {
-            "time": "21:46",
-            "text": "ADAJ v5 実DCFシンボル7件・ABI証跡完了"
+            "time": "12:45",
+            "text": "方針決定：本命を DS Lite ↔ CFW 3DS 直接無線ルートに決定し、Phase 0 を開始"
         }
     ]
     };
