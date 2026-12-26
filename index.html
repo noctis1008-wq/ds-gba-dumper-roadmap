@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 17:00 JST",
-    "overall": 72,
+    "updated": "2026-12-26 17:50 JST",
+    "overall": 75,
     "kpis": [
         {
             "label": "",
@@ -313,8 +313,8 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "3DS 受信アプリ D3_RECEIVER_v0_4_1.nds 完成（SUMMARY ログ追記・バナー v0.4.1・melonDS 起動確認済み）",
-            "short": "3DS v0.4.1 SUMMARY ログ"
+            "value": "3DS 受信アプリ D3_RECEIVER_v0_4_1.nds CFW 3DS 実機チェック完全合格（2026-12-26 17:49 JST・起動／L/R・X／SELECT／RAW:84 DROP:0／START）",
+            "short": "3DS v0.4.1 実機合格"
         },
         {
             "label": "",
@@ -347,11 +347,12 @@ const ROADMAP_DATA = {
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
             "pct": 95,
-            "status": "進行中（3DS v0.4.1 SUMMARY ログ対応ビルド完了・DS Lite sender.bin 一方通行安全停止対応・実機疎通待ち）",
+            "status": "進行中（3DS 受信アプリ D3_RECEIVER_v0_4_1.nds CFW 3DS 実機チェック完全合格・次は DS Lite → 3DS Stage A 64KB テストパターン転送）",
             "color": "violet",
             "summary": "3DS 受信アプリ D3_RECEIVER_v0_4.nds に rx_multipart + part_joiner 自動結合を統合（バナー D3 Receiver v0.4、ARM7 実機実績バイナリ一致、melonDS 起動確認済み）。DS Lite 送信側も d3_platform_nds を含む全 6 オブジェクト ARM9 警告ゼロ統合（text 7,447B）＆ d3_nds_run_test64k() ループバック SHA-256 完全一致を達成。",
             "detail": "DS Lite 側の送信本体 4 モジュール（dslite_dumper_main + lt_adapter + tx_core + lt_fountain + gba_slot2）を ARM9（-mcpu=arm946e-s -mthumb -Os -Wall -Wextra -Werror）で警告ゼロ統合し、3DS 側の 16MB×2 パート自動結合モジュール part_joiner（ARM9 1,355B・ASan/UBSan ホストテスト 4/4 PASS）および 3DS 実機合格済みの D3_RECEIVER_v0_3_2.nds（lt_bridge + rx_core）と直結した結合 QA スイート IQA-01〜IQA-10 が全 10/10 PASS しました。",
             "deliverables": [
+                "CFW 3DS 実機合格（2026-12-26 17:49 JST）：D3_RECEIVER_v0_4_1 起動＋WiFi scan started＋Ready! PASS／L/R チャネル切替＋X ロック・解除（Auto scan Ch1-13）PASS／SELECT 画面バックライト ON/OFF PASS／無線ビーコン受信 RAW:84・DROP:0・RSSI 89・CH 09 [SCAN] PASS／START 安全終了 PASS",
                 "3DS 受信アプリ D3_RECEIVER_v0_4.nds（233,984 B・16MB×2 自動結合・元パート保持・melonDS 起動 PASS）",
                 "3DS 受信アプリ D3_RECEIVER_v0_4_1.nds（235,008 B・検証済み完了時に SUMMARY 行を 1 回だけ追記・バナー v0.4.1・ARM7 実機実績バイナリ一致・melonDS 起動 PASS）",
                 "DS Lite 送信 sender.bin（7,300 B・HALT_ON_EXIT 低消費電力停止・channel/flags 等のヘッダ値配線・警告 0・未定義シンボル 0）",
@@ -359,7 +360,7 @@ const ROADMAP_DATA = {
                 "d3_nds_run_test64k() 64KB 疎通テスト（sync/async 両モード SHA-256 55928607...e5dc14ff 完全一致）",
                 "全自動テスト 195/195 PASS（rx_core 93・lt_fountain 24・part_joiner 4・rx_multipart 8・UI 22・IQA 10・v0.4 E2E 32・64KB 2）"
             ],
-            "next": "3DS 実機で D3_RECEIVER_v0_4_1.nds のメニュー表示（v0.4.1）と起動を確認し、Stage A（64KB テストパターン）から段階的実機受け入れテストへ進みます。"
+            "next": "DS Lite → 3DS Stage A（64 KB テストパターン転送）：DS Lite 側で送信プログラム sender.bin を動かし、64KB テストデータを 3DS の D3_RECEIVER_v0_4_1 で受け取れるか確認します。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
@@ -399,7 +400,7 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "Phase 3-B 3AI 成果物の統合：D3_RECEIVER_v0_4_1.nds（SUMMARY ログ）ビルド＆melonDS 検証・DS Lite sender.bin 再ビルド・回帰テスト全合格",
+            "task": "3DS 受信アプリ D3_RECEIVER_v0_4_1 の CFW 3DS 実機チェック完全合格（2026-12-26 17:49 JST）を確認。次は DS Lite → 3DS Stage A（64 KB テストパターン転送）の準備",
             "detail": "3DS 実機合格の D3_RECEIVER_v0_3_2.nds に加え、Claude の DS Lite 送信本体 4 モジュール ARM9 警告ゼロ統合、ChatGPT の part_joiner 検証、Muse の結合 QA IQA-01〜IQA-10 の実コード E2E 実装・全合格を完了しました。",
             "deliverables": [
                 "release_phase1（D3_RECEIVER_v0_3.nds）",
@@ -456,7 +457,7 @@ const ROADMAP_DATA = {
         }
     ],
     "gates": {
-        "note": "Phase 3-B 統合完了：3DS 受信アプリ v0.4.1（SUMMARY ログ）＆ DS Lite sender.bin（一方通行起動の安全停止）。次のオーナーゲート：3DS 実機で v0.4.1 の起動確認 → Stage A（64KB 実機疎通）",
+        "note": "3DS 受信アプリ D3_RECEIVER_v0_4_1 の CFW 3DS 実機チェック完全合格（2026-12-26 17:49 JST）。次のオーナーゲート：DS Lite → 3DS Stage A（64 KB テストパターン転送）",
         "items": [
             {
                 "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
@@ -485,12 +486,21 @@ const ROADMAP_DATA = {
             },
             {
                 "name": "Phase 1：D3_RECEIVER_v0_4.nds＋DS Lite 送信本体の実機段階的受け入れ（Stage A→D）",
-                "status": "PC 全 195/195 テスト＆melonDS 起動 PASS（次は実機 Stage A 64KB 疎通へ）",
+                "status": "3DS 受信側 v0.4.1 実機チェック完全合格（次は DS Lite → 3DS Stage A 64KB テストパターン転送）",
                 "color": "amber"
+            },
+            {
+                "name": "3DS 受信アプリ D3_RECEIVER_v0_4_1.nds 実機動作確認",
+                "status": "実機合格 PASS（2026-12-26 17:49 JST・起動＋WiFi scan started＋Ready!／L/R チャネル切替＋X ロック・解除 Auto scan Ch1-13／SELECT バックライト ON/OFF／RAW:84・DROP:0・RSSI 89・CH 09 [SCAN]／START 安全終了）",
+                "color": "emerald"
             }
         ]
     },
     "updates": [
+        {
+            "time": "17:50",
+            "text": "全体進捗 75%！CFW 3DS 実機で D3_RECEIVER v0.4.1 の受信機チェックが完全合格（2026-12-26 17:49 JST）：起動＋WiFi scan started＋Ready! PASS、L/R チャネル切替＋X ロック・解除（Auto scan Ch1-13）PASS、SELECT バックライト ON/OFF PASS、無線ビーコン受信 RAW:84・DROP:0・RSSI 89・CH 09 [SCAN] PASS、START 安全終了 PASS。次は DS Lite → 3DS Stage A（64 KB テストパターン転送）"
+        },
         {
             "time": "17:00",
             "text": "全体進捗 72%！Phase 3-B 統合完了：3DS 受信アプリ D3_RECEIVER_v0_4_1.nds（検証済み完了時に SUMMARY 行を追記・バナー v0.4.1・ARM7 一致・melonDS 起動確認）、DS Lite 送信 sender.bin 7,300B（一方通行起動の安全停止・設定値配線）、PC 検証ツール SUMMARY 対応 14/14 PASS、回帰テスト全合格"
@@ -512,7 +522,7 @@ const ROADMAP_DATA = {
             "text": "3DS 受信アプリ D3_RECEIVER_v0_3_2.nds 実機 3DS 合格！起動 WAIT 表示・Phase 2 行・L/R チャンネル切替・SELECT 画面暗転／復帰・バナータイトルのバージョン表記を確認"
         }
     ]
-}};
+};
 /* ======================= ここから下は描画処理 ======================= */
 (function(){
   const D = ROADMAP_DATA;
