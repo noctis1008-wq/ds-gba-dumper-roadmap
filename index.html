@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 13:45 JST",
-    "overall": 38,
+    "updated": "2026-12-26 13:55 JST",
+    "overall": 45,
     "kpis": [
         {
             "label": "",
@@ -318,8 +318,8 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "Phase 1 進行中（3DS 側コア完成＆統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了）",
-            "short": "Phase 1 進行中"
+            "value": "Phase 1 進行中（3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格）",
+            "short": "v0.2 完成・E2E 779/779"
         },
         {
             "label": "",
@@ -346,19 +346,21 @@ const ROADMAP_DATA = {
         },
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
-            "pct": 40,
-            "status": "進行中（3DS 側コア完成＆統合ビルド完了）",
+            "pct": 60,
+            "status": "進行中（3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格）",
             "color": "violet",
-            "summary": "3DS ARM9 受信保存エンジン rx_core（途中再開＋SHA-256 照合）93/93 自動テスト合格。統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了。次は DS Lite 側 112B ビーコン送信ループ実装と実機疎通テスト",
-            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。3DS 側は、実機で実証済みのカスタム ARM7（生 Nintendo Vendor IE 抽出＋チャンネル固定）と、ARM9 受信保存エンジン rx_core（Frame v0.2、112 バイト固定フレーム、.part＋.jrnA/.jrnB による途中再開、SHA-256 照合）を合体した統合受信アプリ D3_RECEIVER_v0_1.nds をビルドしました。PC 検証スクリプト verify_transfer.py も rx_core と同じ確定バイト配置（CRC32 は 108〜111 バイト目固定、LAST は flags の bit0）に揃え、セルフテスト 21/21 合格です。",
+            "summary": "3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格。Claude tx_core（1.7KB）× rx_core で通常・30%ロス＋破損・50%電源断再開のすべてで SHA-256 完全一致。16MB Windowed LT 噴水符号コアに着手",
+            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。ChatGPT の 2 画面 UI（上画面：進捗バー・転送速度・残り時間、下画面：操作ガイドと最新ログ）を組み込んだ 3DS 受信アプリ D3_RECEIVER_v0_2.nds を警告ゼロでビルドしました。Claude の DS Lite 送信コア tx_core（ARM9 で約 1.7KB）と 3DS 受信コア rx_core を直接つないだ 64KB 送受信 E2E テストは 779/779 全合格です。通常転送、電波 30% ロス＋破損データ混入＋順番入れ替え、50% 時点での強制電源断と再開のいずれでも、復元データは元データと SHA-256 完全一致しました。この過程で、送信側 MANIFEST のヘッダ payload_len が 44 になっていて受信側（92 固定）に拒否される不一致を事前に発見し、92（+44..+91 は 0 埋め）に修正しました。プロトコル v0.2 も実装確定値（coding_id 0=カルーセル、1=ウィンドウ分割 LT、MANIFEST payload_len=92）に揃えました。次は 16MB GBA ROM を安定転送するための Windowed LT 噴水符号コア（実装・ホスト試験済み）と GBA Slot-2 読み出し設計です。実機での送受信確認はまだです。",
             "deliverables": [
+                "3DS 受信アプリ v0.2 D3_RECEIVER_v0_2.nds（2画面UI統合・ビルド完了・実機未確認）",
+                "送受信 E2E 779/779 全合格（tx_core × rx_core、通常／30%ロス＋破損／50%電源断再開、SHA-256 完全一致）",
+                "DS Lite 送信コア tx_core（Claude、ARM9 約 1.7KB、MANIFEST payload_len=92 修正済み）",
                 "3DS 受信保存エンジン rx_core（93/93 自動テスト合格）",
-                "統合受信アプリ D3_RECEIVER_v0_1.nds（ビルド完了・実機未確認）",
-                "プロトコル v0.2 確定バイト配置（verify_transfer.py 21/21 合格）",
-                "ROM 読み出し（読み取り専用）と分割送信（DS Lite 側）",
-                "3DS SD カードへの .gba 保存"
+                "プロトコル v0.2 実装確定値への整合（coding_id 0=カルーセル／1=LT、MANIFEST payload_len=92）",
+                "16MB Windowed LT 噴水符号コア lt_fountain（着手・ホスト試験合格）",
+                "ROM 読み出し（読み取り専用）と 3DS SD カードへの .gba 保存"
             ],
-            "next": "DS Lite 側の 112B ビーコン送信ループを実装し、D3_RECEIVER_v0_1.nds との実機疎通テスト（オーナーゲート）を行います。"
+            "next": "16MB Windowed LT 噴水符号コアを tx_core / rx_core に組み込み、GBA Slot-2 読み出し設計を進めます。実機疎通テストはオーナーゲートです。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
@@ -395,50 +397,51 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_1.nds 統合ビルド）",
-            "detail": "開発リーダーとして全体の進行を担当します。BEACON_RAW112_TEST.nds の実機合格を受け、userGameInfo の開始位置（IE オフセット 0x18）を確定し、カスタム ARM7 と rx_core を合体した D3_RECEIVER_v0_1.nds をビルドしました。",
+            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_2.nds、E2E 779/779、lt_fountain）",
+            "detail": "開発リーダーとして全体の進行を担当します。3DS 受信アプリ v0.2（2画面UI統合）と、DS Lite 送信コア tx_core × 3DS 受信コア rx_core の E2E 779/779 全合格を確認し、16MB 向け Windowed LT 噴水符号コア lt_fountain を実装・試験しました。",
             "deliverables": [
-                "release_phase1（BEACON_RAW112_TEST.nds 実機合格／D3_RECEIVER_v0_1.nds）",
-                "userGameInfo オフセット検証メモ",
+                "release_phase1（D3_RECEIVER_v0_2.nds）",
+                "protocol_qa/lt_fountain",
+                "プロトコル v0.2 整合",
                 "ロードマップ更新"
             ],
-            "next": "DS Lite 側送信ループの実装を進め、実機疎通テスト（オーナーゲート）の準備をします。"
+            "next": "lt_fountain を送受信コアへ組み込み、Slot-2 読み出し設計を進めます。"
         },
         {
             "name": "Claude（DS Lite 送信側）",
             "short": "Claude",
             "icon": "C",
-            "status": "0-A 担当・進行中",
+            "status": "送信コア tx_core 完成",
             "color": "sky",
-            "task": "DS Lite 送信側（0-A）：ビーコンのニンテンドー独自情報（最大 112B）にデータを載せて一方通行で送る設計・安全確認・検証",
+            "task": "DS Lite 送信側：tx_core（Frame v0.2 生成、カルーセル送信、MANIFEST）を作成。E2E 779/779 合格",
             "detail": "DS Lite 送信側を担当します。Phase 0-A として、ポケモン ダイヤモンドに含まれるローカル無線の仕組みを使って DS Lite からデータを送れるかを、設計・安全確認・エミュレータ検証で確かめます。",
             "deliverables": [
                 "0-A 送信側の設計",
                 "安全確認",
                 "エミュレータ検証結果"
             ],
-            "next": "0-A の送信側検証を進め、実機確認（オーナーゲート）に備えます。"
+            "next": "LT（coding_id=1）送信と Slot-2 読み出し設計を進めます。"
         },
         {
             "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
-            "status": "0-B 完全合格 3/3",
+            "status": "v0.2 2画面UI 統合",
             "color": "sky",
-            "task": "3DS 受信側：0-B 実機 3/3 合格。統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了",
+            "task": "3DS 受信側：2画面UIを作成し、D3_RECEIVER_v0_2.nds に統合",
             "detail": "3DS 受信側を担当します。SD_WRITE_TEST_v2.nds（sd:/ 自動判別）と BEACON_SCAN_TEST.nds が CFW 3DS 実機で合格しました。次は、ビーコン内の生のニンテンドー独自情報（最大 112B）を取り出して SD カードへ連続保存する受信処理です。",
             "deliverables": [
                 "SD_WRITE_TEST_v2.nds（実機 PASS）",
                 "BEACON_SCAN_TEST.nds（実機で DS Lite 検出）",
                 "生 112B 受信・SD 連続保存"
             ],
-            "next": "実機疎通テストの結果を受けて受信側を調整します。"
+            "next": "実機疎通テストの結果を受けて受信画面を調整します。"
         },
         {
             "name": "Muse（プロトコル・QA）",
             "short": "Muse",
             "icon": "M",
-            "status": "Phase 0 担当",
+            "status": "プロトコル v0.2 整合",
             "color": "sky",
             "task": "通信ルールと品質チェック：案1（DS 112B 片方向ビーコン）向けの分割・破損チェック仕様、テストデータ、合格基準",
             "detail": "通信ルールと品質チェックを担当します。DS Lite と 3DS の間でやり取りするデータの分割方法、順番、破損チェック（CRC32／SHA-256）、途中再開の決まりをプロトコル v0.1 としてまとめ、テスト用データと Phase 0 の合格基準を作成します。",
@@ -447,11 +450,11 @@ const ROADMAP_DATA = {
                 "テスト用データ",
                 "Phase 0 合格基準"
             ],
-            "next": "案1 に合わせたプロトコル仕様と Phase 1 の合格基準を整備します。"
+            "next": "LT フレーム（coding_id=1）の検証項目を整備します。"
         }
     ],
     "gates": {
-        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_1.nds の実機疎通テスト",
+        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_2.nds の実機疎通テスト",
         "items": [
             {
                 "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
@@ -474,13 +477,21 @@ const ROADMAP_DATA = {
                 "color": "emerald"
             },
             {
-                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_1.nds と DS Lite 送信ループの実機疎通",
-                "status": "3DS 側ビルド完了・DS Lite 送信側実装待ち（実機確認はオーナーゲート）",
+                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_2.nds と DS Lite 送信ループの実機疎通",
+                "status": "3DS v0.2 ビルド完了・PC 上 E2E 779/779 合格（実機確認はオーナーゲート）",
                 "color": "amber"
             }
         ]
     },
     "updates": [
+        {
+            "time": "13:55",
+            "text": "全体進捗 45%。Phase 2 相当の 16MB 安定転送に着手：Windowed LT 噴水符号コア lt_fountain（K=64、ホスト試験合格）と GBA Slot-2 読み出し設計を開始"
+        },
+        {
+            "time": "13:50",
+            "text": "Phase 1：3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格。Claude tx_core 1.7KB × rx_core で通常・30%ロス破損・50%電源断再開すべて SHA-256 完全一致"
+        },
         {
             "time": "13:45",
             "text": "Phase 1：3DS 受信保存エンジン rx_core 93/93 自動テスト合格、統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了。userGameInfo は Nintendo Vendor IE の 0x18（24 バイト目）から始まると実機ダンプで確認"
