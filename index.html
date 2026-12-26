@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 13:55 JST",
-    "overall": 45,
+    "updated": "2026-12-26 14:15 JST",
+    "overall": 50,
     "kpis": [
         {
             "label": "",
@@ -318,8 +318,8 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "Phase 1 進行中（3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格）",
-            "short": "v0.2 完成・E2E 779/779"
+            "value": "Phase 1 進行中（3DSアプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成）",
+            "short": "v0.3 完成・29/29 合格"
         },
         {
             "label": "",
@@ -346,21 +346,20 @@ const ROADMAP_DATA = {
         },
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
-            "pct": 60,
-            "status": "進行中（3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格）",
+            "pct": 70,
+            "status": "進行中（3DSアプリ v0.3 警告ゼロ完成・DS Lite 送信側 gba_slot2 安全補強版合格）",
             "color": "violet",
-            "summary": "3DSアプリ v0.2（2画面UI統合）完成＆送受信 E2E 779/779 全合格。Claude tx_core（1.7KB）× rx_core で通常・30%ロス＋破損・50%電源断再開のすべてで SHA-256 完全一致。16MB Windowed LT 噴水符号コアに着手",
-            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。ChatGPT の 2 画面 UI（上画面：進捗バー・転送速度・残り時間、下画面：操作ガイドと最新ログ）を組み込んだ 3DS 受信アプリ D3_RECEIVER_v0_2.nds を警告ゼロでビルドしました。Claude の DS Lite 送信コア tx_core（ARM9 で約 1.7KB）と 3DS 受信コア rx_core を直接つないだ 64KB 送受信 E2E テストは 779/779 全合格です。通常転送、電波 30% ロス＋破損データ混入＋順番入れ替え、50% 時点での強制電源断と再開のいずれでも、復元データは元データと SHA-256 完全一致しました。この過程で、送信側 MANIFEST のヘッダ payload_len が 44 になっていて受信側（92 固定）に拒否される不一致を事前に発見し、92（+44..+91 は 0 埋め）に修正しました。プロトコル v0.2 も実装確定値（coding_id 0=カルーセル、1=ウィンドウ分割 LT、MANIFEST payload_len=92）に揃えました。次は 16MB GBA ROM を安定転送するための Windowed LT 噴水符号コア（実装・ホスト試験済み）と GBA Slot-2 読み出し設計です。実機での送受信確認はまだです。",
+            "summary": "3DS 本番受信アプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成（新規 E2E 29/29 合格、全体 93+24+29 全 PASS）。DS Lite 送信側：gba_slot2 安全補強版（読み出し専用＋IRQ 安全＋誤書込み防止ゲート）合格、128B 未満の 2 段階ローダー stage0_loader（実測 96B）",
+            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。3DS 本番受信アプリ D3_RECEIVER_v0_3.nds は、16MB GBA ROM 向けの Windowed LT 噴水符号、GBA ヘッダからの自動ファイル命名（例：BPEJ_POKEMON_EMER_256KB.gba）、省電力対応の 2 画面 UI を統合し、警告ゼロでビルドしました。新規 E2E テストは 29/29 合格で、これまでの 93 項目・24 項目と合わせて全体 93+24+29 がすべて PASS です。電波ロスや途中電源断からの再開を含めても完全復元できることを PC 上で確認しています。DS Lite 送信側では、Claude の GBA Slot-2 読み出しドライバー gba_slot2 の安全補強版を検証しました。読み出し専用で、Flash への書き込みコマンド（JEDEC ID 読み出し・バンク切替）は ROM の文字列スキャンで Flash カートリッジと確認できた場合だけ実行するゲート付きです。SRAM カートリッジに誤って呼び出しても 0 バイトしか書き込まず、Flash コマンド中は割り込みを止めて（REG_IME=0）終了後に元へ戻します。ARM9 向けサイズは .text 1,592 バイト、ホストテストは ASan/UBSan 付きで 173/173 合格です。また、起動の入口に置ける小さな領域（ドットアート 120B、カレンダーと合わせて約 168B）には、本体を別の RAM へコピーしてキャッシュを整えてから飛び移るだけの 2 段階ローダー stage0_loader を置く構成とし、ARM アセンブル結果は 96 バイト（パラメータ 12 バイト込み）で 120B 以内に収まることを実測しました。実機での送受信確認はまだです。",
             "deliverables": [
-                "3DS 受信アプリ v0.2 D3_RECEIVER_v0_2.nds（2画面UI統合・ビルド完了・実機未確認）",
+                "3DS 本番受信アプリ v0.3 D3_RECEIVER_v0_3.nds（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI、警告ゼロ・実機未確認）",
+                "v0.3 新規 E2E 29/29 合格（全体 93+24+29 全 PASS）",
+                "DS Lite 送信側 gba_slot2 安全補強版（読み出し専用＋IRQ 安全＋誤書込み防止ゲート、ARM9 .text 1,592B、ホストテスト 173/173 合格）",
+                "2 段階ローダー stage0_loader（コピー＋D キャッシュ書き戻し＋ライトバッファ排出＋I キャッシュ無効化＋分岐、実測 96B ＜ 120B）",
                 "送受信 E2E 779/779 全合格（tx_core × rx_core、通常／30%ロス＋破損／50%電源断再開、SHA-256 完全一致）",
-                "DS Lite 送信コア tx_core（Claude、ARM9 約 1.7KB、MANIFEST payload_len=92 修正済み）",
-                "3DS 受信保存エンジン rx_core（93/93 自動テスト合格）",
-                "プロトコル v0.2 実装確定値への整合（coding_id 0=カルーセル／1=LT、MANIFEST payload_len=92）",
-                "16MB Windowed LT 噴水符号コア lt_fountain（着手・ホスト試験合格）",
                 "ROM 読み出し（読み取り専用）と 3DS SD カードへの .gba 保存"
             ],
-            "next": "16MB Windowed LT 噴水符号コアを tx_core / rx_core に組み込み、GBA Slot-2 読み出し設計を進めます。実機疎通テストはオーナーゲートです。"
+            "next": "DS Lite 送信本体（tx_core＋lt_fountain＋gba_slot2）を stage0_loader から起動する結合ビルドを進めます。実機疎通テストはオーナーゲートです。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
@@ -397,36 +396,36 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_2.nds、E2E 779/779、lt_fountain）",
-            "detail": "開発リーダーとして全体の進行を担当します。3DS 受信アプリ v0.2（2画面UI統合）と、DS Lite 送信コア tx_core × 3DS 受信コア rx_core の E2E 779/779 全合格を確認し、16MB 向け Windowed LT 噴水符号コア lt_fountain を実装・試験しました。",
+            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_3.nds、gba_slot2 安全補強版、stage0_loader）",
+            "detail": "開発リーダーとして全体の進行を担当します。3DS 本番受信アプリ v0.3 の警告ゼロ完成（29/29 合格）と、Claude の gba_slot2 安全補強版（173/173 合格）および stage0_loader（96B）の検証を行いました。",
             "deliverables": [
-                "release_phase1（D3_RECEIVER_v0_2.nds）",
-                "protocol_qa/lt_fountain",
-                "プロトコル v0.2 整合",
+                "release_phase1（D3_RECEIVER_v0_3.nds）",
+                "dslite_sender/gba_slot2（安全補強版）",
+                "dslite_sender/stage0（stage0_loader 96B）",
                 "ロードマップ更新"
             ],
-            "next": "lt_fountain を送受信コアへ組み込み、Slot-2 読み出し設計を進めます。"
+            "next": "送信本体と stage0_loader の結合ビルドと検証を進めます。"
         },
         {
             "name": "Claude（DS Lite 送信側）",
             "short": "Claude",
             "icon": "C",
-            "status": "送信コア tx_core 完成",
+            "status": "gba_slot2 安全補強版・stage0_loader 提出",
             "color": "sky",
-            "task": "DS Lite 送信側：tx_core（Frame v0.2 生成、カルーセル送信、MANIFEST）を作成。E2E 779/779 合格",
+            "task": "DS Lite 送信側：tx_core に続き、GBA Slot-2 読み出しドライバー gba_slot2 安全補強版と 2 段階ローダー stage0_loader を作成",
             "detail": "DS Lite 送信側を担当します。Phase 0-A として、ポケモン ダイヤモンドに含まれるローカル無線の仕組みを使って DS Lite からデータを送れるかを、設計・安全確認・エミュレータ検証で確かめます。",
             "deliverables": [
                 "0-A 送信側の設計",
                 "安全確認",
                 "エミュレータ検証結果"
             ],
-            "next": "LT（coding_id=1）送信と Slot-2 読み出し設計を進めます。"
+            "next": "送信本体の結合と LT 送信の仕上げを進めます。"
         },
         {
             "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
-            "status": "v0.2 2画面UI 統合",
+            "status": "v0.3 自動命名・長時間転送 UI",
             "color": "sky",
             "task": "3DS 受信側：2画面UIを作成し、D3_RECEIVER_v0_2.nds に統合",
             "detail": "3DS 受信側を担当します。SD_WRITE_TEST_v2.nds（sd:/ 自動判別）と BEACON_SCAN_TEST.nds が CFW 3DS 実機で合格しました。次は、ビーコン内の生のニンテンドー独自情報（最大 112B）を取り出して SD カードへ連続保存する受信処理です。",
@@ -454,7 +453,7 @@ const ROADMAP_DATA = {
         }
     ],
     "gates": {
-        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_2.nds の実機疎通テスト",
+        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_3.nds の実機疎通テスト",
         "items": [
             {
                 "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
@@ -477,13 +476,21 @@ const ROADMAP_DATA = {
                 "color": "emerald"
             },
             {
-                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_2.nds と DS Lite 送信ループの実機疎通",
-                "status": "3DS v0.2 ビルド完了・PC 上 E2E 779/779 合格（実機確認はオーナーゲート）",
+                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_3.nds と DS Lite 送信ループの実機疎通",
+                "status": "3DS v0.3 ビルド完了・PC 上 E2E 全 PASS（実機確認はオーナーゲート）",
                 "color": "amber"
             }
         ]
     },
     "updates": [
+        {
+            "time": "14:15",
+            "text": "全体進捗 50%。Phase 1：3DS 本番受信アプリ v0.3（Windowed LT 16MB 噴水符号＋GBA 自動ファイル命名＋省電力 2 画面 UI）警告ゼロ完成、新規 E2E 29/29 合格（全体 93+24+29 全 PASS）"
+        },
+        {
+            "time": "14:15",
+            "text": "DS Lite 送信側：gba_slot2 安全補強版（読み出し専用＋IRQ 安全＋誤書込み防止ゲート）ホストテスト 173/173 合格、2 段階ローダー stage0_loader 実測 96B（120B 未満）"
+        },
         {
             "time": "13:55",
             "text": "全体進捗 45%。Phase 2 相当の 16MB 安定転送に着手：Windowed LT 噴水符号コア lt_fountain（K=64、ホスト試験合格）と GBA Slot-2 読み出し設計を開始"
