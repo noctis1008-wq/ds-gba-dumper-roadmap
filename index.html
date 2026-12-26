@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 13:30 JST",
-    "overall": 25,
+    "updated": "2026-12-26 13:45 JST",
+    "overall": 38,
     "kpis": [
         {
             "label": "",
@@ -313,13 +313,13 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "Phase 0-B 実機ダブル合格（SD 書き込み＋DS Lite 電波検出）",
-            "short": "0-B 実機ダブル合格"
+            "value": "Phase 0-B 完全合格（3/3 実機 PASS：SD 書き込み＋DS Lite 電波検出＋生 116B 受信）",
+            "short": "0-B 完全合格 3/3"
         },
         {
             "label": "",
-            "value": "Phase 0 進行中（残り：0-A 送信側＆生 112B 抽出）",
-            "short": "Phase 0 進行中"
+            "value": "Phase 1 進行中（3DS 側コア完成＆統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了）",
+            "short": "Phase 1 進行中"
         },
         {
             "label": "",
@@ -330,33 +330,35 @@ const ROADMAP_DATA = {
     "stages": [
         {
             "name": "Phase 0: 動作確認ゲート",
-            "pct": 70,
-            "status": "進行中（0-B1・0-B2 実機ダブル合格！残り：0-A 送信側＆生 112B ビーコン抽出）",
+            "pct": 85,
+            "status": "進行中（Phase 0-B 完全合格 3/3 実機 PASS！残り：0-A DS Lite 送信側）",
             "color": "sky",
-            "summary": "0-B1 SD 書き込み PASS（sd:/D3SDTEST.BIN 256B・CRC32 48797726）／0-B2 DS Lite 00:1B:7A:6B:E3:D9 を Ch13・RSSI 183 で検出＋sd:/BEACON_SCAN.TXT 保存／残り：0-A DS Lite 送信側と 3DS 側の生 112B ビーコン抽出",
-            "detail": "CFW 3DS（TWiLight Menu++、isDSiMode=1）で Phase 0-B の実機テストが 2 つとも合格しました。0-B1：SD_WRITE_TEST_v2.nds が PASS。3DS 本体 SD カードの sd:/D3SDTEST.BIN に 256 バイトを書き込み、読み戻し一致（memcmp: PASS）、CRC32 48797726 を確認しました。0-B2：BEACON_SCAN_TEST.nds が、ネルさんのピンクの DS Lite（MAC 00:1B:7A:6B:E3:D9、チャンネル 13、電波強度 183、GID 33030000）が出す DS ローカル無線のビーコンを検出し、sd:/BEACON_SCAN.TXT へのログ保存にも成功しました。ルーター・スマホ不要で「DS Lite → 3DS → SD カード」へ直接データを渡せる土台が実機で確認できました。残るは 0-A（DS Lite 側からビーコンにデータを載せて送る検証）と、3DS 側でビーコン内のニンテンドー独自情報（最大 112 バイト）を丸ごと取り出すことです。",
+            "summary": "0-B1 SD 書き込み PASS／0-B2 DS Lite 電波検出 PASS／0-B3 BEACON_RAW112_TEST.nds で DS Lite からの生 116B Nintendo Vendor IE を Drop 0 で受信 PASS／残り：0-A DS Lite 送信側",
+            "detail": "CFW 3DS（TWiLight Menu++）で Phase 0-B の実機テストが 3 つとも合格しました。0-B1：SD_WRITE_TEST_v2.nds が PASS（sd:/D3SDTEST.BIN に 256 バイト書き込み、読み戻し一致、CRC32 48797726）。0-B2：BEACON_SCAN_TEST.nds が DS Lite（MAC 00:1B:7A:6B:E3:D9）のローカル無線ビーコンを検出し、sd:/BEACON_SCAN.TXT 保存に成功。0-B3：カスタム ARM7 の BEACON_RAW112_TEST.nds が、DS Lite のビーコン内ニンテンドー独自情報（Nintendo Vendor IE）116 バイトを丸ごと受信しました（Raw Nintendo: 8、Drop: 0、Unique: 8、Ch7、RSSI 147）。解析の結果、送信用データ領域 userGameInfo は IE の 24 バイト目（0x18）から始まり、今回の 116 バイトは userGameInfo 92 バイト分、112 バイト送信時は IE 136 バイトになると確認しました。残りは 0-A（DS Lite 側からビーコンにデータを載せて送る検証）で、これは Phase 1 の送信ループ実装と合わせて実機確認します。",
             "deliverables": [
                 "0-B1 実機合格：SD_WRITE_TEST_v2.nds → PASS（sd:/D3SDTEST.BIN、256B、memcmp: PASS、CRC32 48797726）",
                 "0-B2 実機合格：BEACON_SCAN_TEST.nds → DS Lite 00:1B:7A:6B:E3:D9（Ch13、RSSI 183）検出、sd:/BEACON_SCAN.TXT 保存",
+                "0-B3 実機合格：BEACON_RAW112_TEST.nds → DS Lite 00:1B:7A:6B:E3:D9 の生 116B Nintendo Vendor IE を受信（Drop: 0、Ch7、RSSI 147）",
                 "テストアプリ：SD_WRITE_TEST_v2.nds／BEACON_SCAN_TEST.nds（release_phase0b）",
                 "プロトコル v0.1／v0.2 と検算テスト（合格）"
             ],
-            "next": "3DS 側：BEACON_RAW112_TEST.nds（ARM7 小パッチで生のニンテンドー独自情報を抽出し、チャンネル固定で取りこぼしを防ぐ）を実機で確認。DS Lite 側：0-A 送信側の検証（オーナーゲート）。"
+            "next": "0-A：DS Lite 側の 112B ビーコン送信ループを実装し、D3_RECEIVER_v0_1.nds との実機疎通テスト（オーナーゲート）。"
         },
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
-            "pct": 5,
-            "status": "準備開始（方式：案1 DS 112B 片方向ビーコン）",
+            "pct": 40,
+            "status": "進行中（3DS 側コア完成＆統合ビルド完了）",
             "color": "violet",
-            "summary": "案1：DS Lite がビーコンのニンテンドー独自情報（最大 112B）にデータを載せて一方通行で送り、3DS は ARM7 小パッチで生 112B を取り出して SD カードへ保存",
-            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。途中で止まっても続きから再開できる仕組みと、CRC32／SHA-256 による破損チェックを組み込みます。",
+            "summary": "3DS ARM9 受信保存エンジン rx_core（途中再開＋SHA-256 照合）93/93 自動テスト合格。統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了。次は DS Lite 側 112B ビーコン送信ループ実装と実機疎通テスト",
+            "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。3DS 側は、実機で実証済みのカスタム ARM7（生 Nintendo Vendor IE 抽出＋チャンネル固定）と、ARM9 受信保存エンジン rx_core（Frame v0.2、112 バイト固定フレーム、.part＋.jrnA/.jrnB による途中再開、SHA-256 照合）を合体した統合受信アプリ D3_RECEIVER_v0_1.nds をビルドしました。PC 検証スクリプト verify_transfer.py も rx_core と同じ確定バイト配置（CRC32 は 108〜111 バイト目固定、LAST は flags の bit0）に揃え、セルフテスト 21/21 合格です。",
             "deliverables": [
-                "ROM 読み出し（読み取り専用）と分割送信",
-                "途中再開（レジューム）機能",
-                "CRC32／SHA-256 による破損チェック",
+                "3DS 受信保存エンジン rx_core（93/93 自動テスト合格）",
+                "統合受信アプリ D3_RECEIVER_v0_1.nds（ビルド完了・実機未確認）",
+                "プロトコル v0.2 確定バイト配置（verify_transfer.py 21/21 合格）",
+                "ROM 読み出し（読み取り専用）と分割送信（DS Lite 側）",
                 "3DS SD カードへの .gba 保存"
             ],
-            "next": "BEACON_RAW112_TEST.nds の実機結果で、実際の WMGameInfo／userGameInfo のバイト列を確認してから本実装に入ります。"
+            "next": "DS Lite 側の 112B ビーコン送信ループを実装し、D3_RECEIVER_v0_1.nds との実機疎通テスト（オーナーゲート）を行います。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
@@ -393,14 +395,14 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（BEACON_RAW112_TEST.nds 試作）",
-            "detail": "開発リーダーとして全体の進行を担当します。Phase 0-B の実機ダブル合格を受け、DSWiFi 0.4.2 の ARM7 に小さなパッチを当て、ビーコン内のニンテンドー独自情報を丸ごと取り出し、チャンネル固定できる BEACON_RAW112_TEST.nds を試作します。",
+            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（D3_RECEIVER_v0_1.nds 統合ビルド）",
+            "detail": "開発リーダーとして全体の進行を担当します。BEACON_RAW112_TEST.nds の実機合格を受け、userGameInfo の開始位置（IE オフセット 0x18）を確定し、カスタム ARM7 と rx_core を合体した D3_RECEIVER_v0_1.nds をビルドしました。",
             "deliverables": [
-                "release_phase0b（SD_WRITE_TEST_v2.nds／BEACON_SCAN_TEST.nds）",
-                "BEACON_RAW112_TEST.nds（Phase 1 試作）",
+                "release_phase1（BEACON_RAW112_TEST.nds 実機合格／D3_RECEIVER_v0_1.nds）",
+                "userGameInfo オフセット検証メモ",
                 "ロードマップ更新"
             ],
-            "next": "BEACON_RAW112_TEST.nds を仕上げ、実機確認（オーナーゲート）の準備をします。"
+            "next": "DS Lite 側送信ループの実装を進め、実機疎通テスト（オーナーゲート）の準備をします。"
         },
         {
             "name": "Claude（DS Lite 送信側）",
@@ -421,16 +423,16 @@ const ROADMAP_DATA = {
             "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
-            "status": "0-B 実機ダブル合格",
+            "status": "0-B 完全合格 3/3",
             "color": "sky",
-            "task": "3DS 受信側：0-B1 SD 書き込み・0-B2 DS Lite 電波検出が実機合格。次は生 112B ビーコン抽出と SD 連続保存",
+            "task": "3DS 受信側：0-B 実機 3/3 合格。統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了",
             "detail": "3DS 受信側を担当します。SD_WRITE_TEST_v2.nds（sd:/ 自動判別）と BEACON_SCAN_TEST.nds が CFW 3DS 実機で合格しました。次は、ビーコン内の生のニンテンドー独自情報（最大 112B）を取り出して SD カードへ連続保存する受信処理です。",
             "deliverables": [
                 "SD_WRITE_TEST_v2.nds（実機 PASS）",
                 "BEACON_SCAN_TEST.nds（実機で DS Lite 検出）",
                 "生 112B 受信・SD 連続保存"
             ],
-            "next": "生 112B 受信処理と SD 連続保存を実装します。"
+            "next": "実機疎通テストの結果を受けて受信側を調整します。"
         },
         {
             "name": "Muse（プロトコル・QA）",
@@ -449,7 +451,7 @@ const ROADMAP_DATA = {
         }
     ],
     "gates": {
-        "note": "Phase 0-B 実機テストはダブル合格。残り：0-A 送信側と生 112B 抽出の実機確認（オーナーゲート）",
+        "note": "Phase 0-B は 3/3 実機完全合格。次のオーナーゲート：DS Lite 送信ループ＋D3_RECEIVER_v0_1.nds の実機疎通テスト",
         "items": [
             {
                 "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
@@ -468,12 +470,25 @@ const ROADMAP_DATA = {
             },
             {
                 "name": "3DS 側：生 112B ビーコン抽出（BEACON_RAW112_TEST.nds）",
-                "status": "試作中・実機確認はオーナーゲート",
+                "status": "実機合格（生 116B Nintendo Vendor IE 受信、Drop: 0、Ch7、RSSI 147）",
+                "color": "emerald"
+            },
+            {
+                "name": "Phase 1：統合受信アプリ D3_RECEIVER_v0_1.nds と DS Lite 送信ループの実機疎通",
+                "status": "3DS 側ビルド完了・DS Lite 送信側実装待ち（実機確認はオーナーゲート）",
                 "color": "amber"
             }
         ]
     },
     "updates": [
+        {
+            "time": "13:45",
+            "text": "Phase 1：3DS 受信保存エンジン rx_core 93/93 自動テスト合格、統合受信アプリ D3_RECEIVER_v0_1.nds ビルド完了。userGameInfo は Nintendo Vendor IE の 0x18（24 バイト目）から始まると実機ダンプで確認"
+        },
+        {
+            "time": "13:40",
+            "text": "Phase 0-B3 実機合格！BEACON_RAW112_TEST.nds が DS Lite 00:1B:7A:6B:E3:D9 の生 116B Nintendo Vendor IE を Drop: 0 で受信。Phase 0-B は 3/3 完全合格"
+        },
         {
             "time": "13:30",
             "text": "方式決定：案1（DS 112B 片方向ビーコン＋3DS ARM7 小パッチで生 112B 抽出＆チャンネル固定）を採用。BEACON_RAW112_TEST.nds の試作を開始"
