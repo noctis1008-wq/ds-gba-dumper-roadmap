@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 17:50 JST",
-    "overall": 75,
+    "updated": "2026-12-26 18:16 JST",
+    "overall": 80,
     "kpis": [
         {
             "label": "",
@@ -313,17 +313,17 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "3DS 受信アプリ D3_RECEIVER_v0_4_1.nds CFW 3DS 実機チェック完全合格（2026-12-26 17:49 JST・起動／L/R・X／SELECT／RAW:84 DROP:0／START）",
-            "short": "3DS v0.4.1 実機合格"
+            "value": "Phase 4 統合完了：D3_RECEIVER_v0_4_2.nds（236,032 B・v0.4.2 統一・2パート合算 LT 統計）＋ Windows 11 SD 自動検証一括バンドル完成",
+            "short": "v0.4.2 & Phase 4 完了"
         },
         {
             "label": "",
-            "value": "DS Lite 送信 ARM9 フラットバイナリ sender.bin 7,300B（一方通行起動の安全停止・設定値配線・未定義シンボル 0）",
-            "short": "送信 sender.bin 7,300B"
+            "value": "DS Lite 送信 sender.bin 7,316 B（複数 BIN_BASE 再配置検証 PASS・ヘッダ CRC 安全停止・112B IE@0x18 ビーコン E2E 728フレーム SHA-256 一致）",
+            "short": "sender.bin 7,316B 検証済"
         },
         {
             "label": "",
-            "value": "回帰テスト全合格（rx_core 93・tx E2E 779・gba_slot2 173・sender_main 13群・PC検証 14/14 ほか）",
+            "value": "全回帰＋保護ベースライン合格（UI 22/22・v0.4 E2E 32/32・tx E2E 779・gba_slot2 173・LT 24/24・PC検証 15/15・保護 331/331 & 72/72）",
             "short": "回帰テスト全合格"
         }
     ],
@@ -497,6 +497,10 @@ const ROADMAP_DATA = {
         ]
     },
     "updates": [
+        {
+            "time": "18:16",
+            "text": "全体進捗 80%！Phase 4 ソフトウェア・検証・QA 統合完了（DS Lite ↔ 3DS Stage A〜D 実機試験準備完了）：3DS 受信アプリ D3_RECEIVER_v0_4_2.nds（236,032 B・8言語バナー/画面/ログ v0.4.2 統一・2パート合算 LT オーバーヘッド永続化・ARM7 実機実績一致・melonDS 起動 PASS）、DS Lite 送信 sender.bin 7,316 B（3アドレス BIN_BASE 再配置検証 PASS・d3_detect ヘッダ補数 CRC 安全停止・112B Frame v0.2→Nintendo Vendor IE@0x18 64KB ビーコン E2E 728フレーム SHA-256 一致）、Windows 11 SD 自動スキャン検証ツール（verify_sd_folder.bat・15/15 PASS）、Stage A〜D 実機運用手順＆v1.0 リリースゲート、配布バンドル DS_GBA_Direct_Phase4_Bundle_v0_4_2.zip 完成"
+        },
         {
             "time": "17:50",
             "text": "全体進捗 75%！CFW 3DS 実機で D3_RECEIVER v0.4.1 の受信機チェックが完全合格（2026-12-26 17:49 JST）：起動＋WiFi scan started＋Ready! PASS、L/R チャネル切替＋X ロック・解除（Auto scan Ch1-13）PASS、SELECT バックライト ON/OFF PASS、無線ビーコン受信 RAW:84・DROP:0・RSSI 89・CH 09 [SCAN] PASS、START 安全終了 PASS。次は DS Lite → 3DS Stage A（64 KB テストパターン転送）"
