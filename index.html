@@ -303,8 +303,8 @@ html,body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  * ===================================================================== */
 const ROADMAP_DATA = {
     "title": "DS Lite GBAダンパー化",
-    "updated": "2026-12-26 13:00 JST",
-    "overall": 10,
+    "updated": "2026-12-26 13:30 JST",
+    "overall": 25,
     "kpis": [
         {
             "label": "",
@@ -313,41 +313,42 @@ const ROADMAP_DATA = {
         },
         {
             "label": "",
-            "value": "Phase 0 動作確認 開始",
-            "short": "Phase 0 開始"
+            "value": "Phase 0-B 実機ダブル合格（SD 書き込み＋DS Lite 電波検出）",
+            "short": "0-B 実機ダブル合格"
         },
         {
             "label": "",
-            "value": "3AI 分担確定（Claude／ChatGPT／Muse）",
-            "short": "3AI 分担確定"
+            "value": "Phase 0 進行中（残り：0-A 送信側＆生 112B 抽出）",
+            "short": "Phase 0 進行中"
         },
         {
             "label": "",
-            "value": ".nds ビルド環境 準備完了（BlocksDS v2.1.0）",
-            "short": "ビルド環境 OK"
+            "value": "方式決定：案1 DS 112B 片方向ビーコン＋3DS ARM7 小パッチ",
+            "short": "案1 採用"
         }
     ],
     "stages": [
         {
             "name": "Phase 0: 動作確認ゲート",
-            "pct": 20,
-            "status": "進行中（3AI 工程合意＆分担確定・ビルド環境準備完了）",
+            "pct": 70,
+            "status": "進行中（0-B1・0-B2 実機ダブル合格！残り：0-A 送信側＆生 112B ビーコン抽出）",
             "color": "sky",
-            "summary": "0-A DS Lite 送信側の検証（Claude）／0-B 3DS 受信側 SD_WRITE_TEST.nds・NIFI_SCAN_TEST.nds（ChatGPT）／プロトコル v0.1・合格基準（Muse）",
-            "detail": "DS Lite（ポケモン ダイヤモンド上の送信側）と CFW 3DS（DS モードで動く受信側 .nds）を、Wi-Fi アクセスポイント・ルーター・スマホのテザリングを使わず、ニンテンドーDS のローカル無線で直接つなげるかを確かめる最初のゲートです。0-A は、DS Lite 側でダイヤモンドに含まれるローカル無線の仕組みからデータを送れるかの検証です。0-B は、3DS の DS モードで SD カードへ安全にファイルを書き込めるかのテスト（SD_WRITE_TEST.nds）と、DS Lite のローカル電波を受信できるかのテスト（NIFI_SCAN_TEST.nds）です。作業フォルダ /workspace/ds_3ds_direct_wireless/ を作成し、BlocksDS v2.1.0 で最小 .nds と DSWiFi ローカル通信サンプルの .nds のビルドに成功しました。実機での確認はオーナーゲートです。",
+            "summary": "0-B1 SD 書き込み PASS（sd:/D3SDTEST.BIN 256B・CRC32 48797726）／0-B2 DS Lite 00:1B:7A:6B:E3:D9 を Ch13・RSSI 183 で検出＋sd:/BEACON_SCAN.TXT 保存／残り：0-A DS Lite 送信側と 3DS 側の生 112B ビーコン抽出",
+            "detail": "CFW 3DS（TWiLight Menu++、isDSiMode=1）で Phase 0-B の実機テストが 2 つとも合格しました。0-B1：SD_WRITE_TEST_v2.nds が PASS。3DS 本体 SD カードの sd:/D3SDTEST.BIN に 256 バイトを書き込み、読み戻し一致（memcmp: PASS）、CRC32 48797726 を確認しました。0-B2：BEACON_SCAN_TEST.nds が、ネルさんのピンクの DS Lite（MAC 00:1B:7A:6B:E3:D9、チャンネル 13、電波強度 183、GID 33030000）が出す DS ローカル無線のビーコンを検出し、sd:/BEACON_SCAN.TXT へのログ保存にも成功しました。ルーター・スマホ不要で「DS Lite → 3DS → SD カード」へ直接データを渡せる土台が実機で確認できました。残るは 0-A（DS Lite 側からビーコンにデータを載せて送る検証）と、3DS 側でビーコン内のニンテンドー独自情報（最大 112 バイト）を丸ごと取り出すことです。",
             "deliverables": [
-                "3AI による全体工程（Phase 0〜3）合意と担当分担の確定",
-                "作業フォルダ /workspace/ds_3ds_direct_wireless/（docs・ds_sender・3ds_receiver/sd_write_test・3ds_receiver/nifi_scan_test・protocol_qa）",
-                "BlocksDS v2.1.0 ビルド確認：template_arm9.nds・dswifi_local_multiplayer.nds ビルド成功"
+                "0-B1 実機合格：SD_WRITE_TEST_v2.nds → PASS（sd:/D3SDTEST.BIN、256B、memcmp: PASS、CRC32 48797726）",
+                "0-B2 実機合格：BEACON_SCAN_TEST.nds → DS Lite 00:1B:7A:6B:E3:D9（Ch13、RSSI 183）検出、sd:/BEACON_SCAN.TXT 保存",
+                "テストアプリ：SD_WRITE_TEST_v2.nds／BEACON_SCAN_TEST.nds（release_phase0b）",
+                "プロトコル v0.1／v0.2 と検算テスト（合格）"
             ],
-            "next": "Claude が 0-A、ChatGPT が 0-B（SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds）、Muse がプロトコル v0.1 と Phase 0 の合格基準を作成します。その後、実機で確認します（オーナーゲート）。"
+            "next": "3DS 側：BEACON_RAW112_TEST.nds（ARM7 小パッチで生のニンテンドー独自情報を抽出し、チャンネル固定で取りこぼしを防ぐ）を実機で確認。DS Lite 側：0-A 送信側の検証（オーナーゲート）。"
         },
         {
             "name": "Phase 1: GBA ROM 16 MB 抽出（本命）",
-            "pct": 0,
-            "status": "未着手（Phase 0 通過後）",
+            "pct": 5,
+            "status": "準備開始（方式：案1 DS 112B 片方向ビーコン）",
             "color": "violet",
-            "summary": "DS Lite から GBA カートリッジの ROM（最大 16 MB）を読み出し、直接無線で 3DS の SD カードへ保存",
+            "summary": "案1：DS Lite がビーコンのニンテンドー独自情報（最大 112B）にデータを載せて一方通行で送り、3DS は ARM7 小パッチで生 112B を取り出して SD カードへ保存",
             "detail": "本命の目標です。DS Lite 側で GBA カートリッジの ROM を読み取り専用で読み出し、直接ローカル無線で CFW 3DS へ送り、3DS の SD カードに保存します。途中で止まっても続きから再開できる仕組みと、CRC32／SHA-256 による破損チェックを組み込みます。",
             "deliverables": [
                 "ROM 読み出し（読み取り専用）と分割送信",
@@ -355,7 +356,7 @@ const ROADMAP_DATA = {
                 "CRC32／SHA-256 による破損チェック",
                 "3DS SD カードへの .gba 保存"
             ],
-            "next": "Phase 0 の結果を受けて設計・実装に入ります。"
+            "next": "BEACON_RAW112_TEST.nds の実機結果で、実際の WMGameInfo／userGameInfo のバイト列を確認してから本実装に入ります。"
         },
         {
             "name": "Phase 2: GBA セーブ 128 KB 抽出・書き戻し",
@@ -392,44 +393,44 @@ const ROADMAP_DATA = {
             "icon": "L",
             "status": "稼働中",
             "color": "emerald",
-            "task": "全体進行・ビルド環境・成果物の統合・ロードマップ更新",
-            "detail": "開発リーダーとして全体の進行を担当します。Phase 0 では作業フォルダ /workspace/ds_3ds_direct_wireless/ を作成し、BlocksDS v2.1.0 で .nds をビルドできることを確認しました。3AI の成果物を回収して統合します。",
+            "task": "全体進行・ビルド・成果物の統合・ロードマップ更新（BEACON_RAW112_TEST.nds 試作）",
+            "detail": "開発リーダーとして全体の進行を担当します。Phase 0-B の実機ダブル合格を受け、DSWiFi 0.4.2 の ARM7 に小さなパッチを当て、ビーコン内のニンテンドー独自情報を丸ごと取り出し、チャンネル固定できる BEACON_RAW112_TEST.nds を試作します。",
             "deliverables": [
-                "作業フォルダ /workspace/ds_3ds_direct_wireless/",
-                "docs/TOOLCHAIN.md（ビルド環境メモ）",
+                "release_phase0b（SD_WRITE_TEST_v2.nds／BEACON_SCAN_TEST.nds）",
+                "BEACON_RAW112_TEST.nds（Phase 1 試作）",
                 "ロードマップ更新"
             ],
-            "next": "3AI の Phase 0 成果物を回収・統合し、実機確認（オーナーゲート）の準備をします。"
+            "next": "BEACON_RAW112_TEST.nds を仕上げ、実機確認（オーナーゲート）の準備をします。"
         },
         {
             "name": "Claude（DS Lite 送信側）",
             "short": "Claude",
             "icon": "C",
-            "status": "Phase 0 担当",
+            "status": "0-A 担当・進行中",
             "color": "sky",
-            "task": "DS Lite 送信側（0-A）：ダイヤモンド内蔵ローカル無線の呼び出し設計・安全確認・エミュレータ検証",
+            "task": "DS Lite 送信側（0-A）：ビーコンのニンテンドー独自情報（最大 112B）にデータを載せて一方通行で送る設計・安全確認・検証",
             "detail": "DS Lite 送信側を担当します。Phase 0-A として、ポケモン ダイヤモンドに含まれるローカル無線の仕組みを使って DS Lite からデータを送れるかを、設計・安全確認・エミュレータ検証で確かめます。",
             "deliverables": [
                 "0-A 送信側の設計",
                 "安全確認",
                 "エミュレータ検証結果"
             ],
-            "next": "0-A の設計と検証結果を提出します。"
+            "next": "0-A の送信側検証を進め、実機確認（オーナーゲート）に備えます。"
         },
         {
             "name": "ChatGPT（3DS 受信側）",
             "short": "ChatGPT",
             "icon": "G",
-            "status": "Phase 0 担当",
+            "status": "0-B 実機ダブル合格",
             "color": "sky",
-            "task": "3DS 受信側（0-B）：SD_WRITE_TEST.nds／NIFI_SCAN_TEST.nds の作成と SD 保存処理",
-            "detail": "3DS 受信側を担当します。Phase 0-B として、3DS の DS モードで SD カードへ安全にファイルを書き込むテストアプリ SD_WRITE_TEST.nds と、DS Lite のローカル電波を受信するテストアプリ NIFI_SCAN_TEST.nds を作成します。",
+            "task": "3DS 受信側：0-B1 SD 書き込み・0-B2 DS Lite 電波検出が実機合格。次は生 112B ビーコン抽出と SD 連続保存",
+            "detail": "3DS 受信側を担当します。SD_WRITE_TEST_v2.nds（sd:/ 自動判別）と BEACON_SCAN_TEST.nds が CFW 3DS 実機で合格しました。次は、ビーコン内の生のニンテンドー独自情報（最大 112B）を取り出して SD カードへ連続保存する受信処理です。",
             "deliverables": [
-                "SD_WRITE_TEST.nds",
-                "NIFI_SCAN_TEST.nds",
-                "SD 保存処理"
+                "SD_WRITE_TEST_v2.nds（実機 PASS）",
+                "BEACON_SCAN_TEST.nds（実機で DS Lite 検出）",
+                "生 112B 受信・SD 連続保存"
             ],
-            "next": "0-B のテストアプリを提出します。"
+            "next": "生 112B 受信処理と SD 連続保存を実装します。"
         },
         {
             "name": "Muse（プロトコル・QA）",
@@ -437,42 +438,54 @@ const ROADMAP_DATA = {
             "icon": "M",
             "status": "Phase 0 担当",
             "color": "sky",
-            "task": "通信プロトコル v0.1 と品質チェック：データ分割・破損チェック仕様、テスト用データ、合格基準の作成",
+            "task": "通信ルールと品質チェック：案1（DS 112B 片方向ビーコン）向けの分割・破損チェック仕様、テストデータ、合格基準",
             "detail": "通信ルールと品質チェックを担当します。DS Lite と 3DS の間でやり取りするデータの分割方法、順番、破損チェック（CRC32／SHA-256）、途中再開の決まりをプロトコル v0.1 としてまとめ、テスト用データと Phase 0 の合格基準を作成します。",
             "deliverables": [
                 "プロトコル v0.1",
                 "テスト用データ",
                 "Phase 0 合格基準"
             ],
-            "next": "プロトコル v0.1 と Phase 0 の合格基準を提出します。"
+            "next": "案1 に合わせたプロトコル仕様と Phase 1 の合格基準を整備します。"
         }
     ],
     "gates": {
-        "note": "実機確認（Phase 0-A／0-B）はオーナーゲート",
+        "note": "Phase 0-B 実機テストはダブル合格。残り：0-A 送信側と生 112B 抽出の実機確認（オーナーゲート）",
         "items": [
+            {
+                "name": "Phase 0-B1：3DS SD 書き込み（SD_WRITE_TEST_v2.nds）",
+                "status": "実機合格 PASS（sd:/D3SDTEST.BIN 256B・CRC32 48797726）",
+                "color": "emerald"
+            },
+            {
+                "name": "Phase 0-B2：DS Lite 電波の受信（BEACON_SCAN_TEST.nds）",
+                "status": "実機合格（DS Lite 00:1B:7A:6B:E3:D9 Ch13 RSSI 183 検出・sd:/BEACON_SCAN.TXT 保存）",
+                "color": "emerald"
+            },
             {
                 "name": "Phase 0-A：DS Lite 送信側の送信確認",
                 "status": "Claude 担当・設計／検証中",
                 "color": "sky"
             },
             {
-                "name": "Phase 0-B：3DS SD 書き込み（SD_WRITE_TEST.nds）",
-                "status": "ChatGPT 担当・作成中",
-                "color": "sky"
-            },
-            {
-                "name": "Phase 0-B：DS Lite 電波の受信（NIFI_SCAN_TEST.nds）",
-                "status": "ChatGPT 担当・作成中",
-                "color": "sky"
-            },
-            {
-                "name": "Phase 0 実機確認（DS Lite ＋ CFW 3DS）",
-                "status": "テストアプリ完成後・オーナーゲート",
-                "color": "rose"
+                "name": "3DS 側：生 112B ビーコン抽出（BEACON_RAW112_TEST.nds）",
+                "status": "試作中・実機確認はオーナーゲート",
+                "color": "amber"
             }
         ]
     },
     "updates": [
+        {
+            "time": "13:30",
+            "text": "方式決定：案1（DS 112B 片方向ビーコン＋3DS ARM7 小パッチで生 112B 抽出＆チャンネル固定）を採用。BEACON_RAW112_TEST.nds の試作を開始"
+        },
+        {
+            "time": "13:20",
+            "text": "Phase 0-B 実機ダブル合格！0-B1 SD_WRITE_TEST_v2.nds PASS（sd:/D3SDTEST.BIN 256B・CRC32 48797726）、0-B2 BEACON_SCAN_TEST.nds が DS Lite 00:1B:7A:6B:E3:D9（Ch13・RSSI 183）を検出、sd:/BEACON_SCAN.TXT 保存"
+        },
+        {
+            "time": "13:10",
+            "text": "BEACON_SCAN_TEST.nds（DS ホスト探索方式）と SD_WRITE_TEST_v2.nds（sd:/ 自動判別）を用意"
+        },
         {
             "time": "13:00",
             "text": "ロードマップを DS Lite ↔ CFW 3DS 直接無線ルート（Phase 0〜3）中心に整理し、カードを縦に並ぶスタイルへ戻しました"
@@ -490,7 +503,7 @@ const ROADMAP_DATA = {
             "text": "方針決定：本命を DS Lite ↔ CFW 3DS 直接無線ルートに決定し、Phase 0 を開始"
         }
     ]
-    };
+};
 /* ======================= ここから下は描画処理 ======================= */
 (function(){
   const D = ROADMAP_DATA;
